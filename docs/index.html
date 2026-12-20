@@ -26,7 +26,7 @@ nav .links a:hover{color:var(--txt)}
 .gh{border:1px solid var(--line);padding:7px 14px;border-radius:999px;color:var(--txt)!important}
 .hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;
  background:radial-gradient(ellipse 50% 60% at 72% 48%,rgba(255,140,40,.14),transparent 70%),radial-gradient(ellipse 30% 30% at 80% 80%,rgba(62,230,196,.07),transparent 70%)}
-#hero3d{position:absolute;top:0;right:-5%;width:66%;height:100%}
+#hero3d{position:absolute;top:0;right:0;width:56%;height:100%}
 .hero .wrap{position:relative;z-index:2;width:100%}
 .warn{display:inline-flex;align-items:center;gap:10px;font:500 12px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--bg);background:var(--am);padding:6px 12px;border-radius:4px}
 .warn::before{content:"⚠"}
@@ -371,7 +371,7 @@ if(H){
     helix.forEach(h=>{const a=h.i*.38+t*.6,y=(h.i-27)*.13;const p=[Math.cos(a)*3.0,y*.8,Math.sin(a)*3.0];h.o.p=R(p);h.o.r=[0,-a-ry,0];
       if(h.kind!=="o"){const g=.6+.4*Math.sin(t*4+h.i);h.o.emi=h.kind==="g"?[g,g*.6,.08]:[g,.12,.08]}});
     pulses.used=j;
-    const m=H.mouse;H.cam.pos=[m[0]*1.5+.5,1.4-m[1]*.8,10.5];H.cam.target=[-1.6,0,0];
+    const m=H.mouse;H.cam.pos=[m[0]*1.5,1.4-m[1]*.8,12.5];H.cam.target=[0,0,0];
   };
   H.start();
 }
