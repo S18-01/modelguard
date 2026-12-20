@@ -1,0 +1,6 @@
+{
+  "allowed_weight_formats": ["safetensors", "gguf", "onnx"],
+  "review_is_blocking": true,
+  "require_manifest": true,
+  "allowed_licenses": ["apache-2.0", "mit", "bsd-3-clause", "cc-by-4.0", "llama3.1", "llama3.2", "gemma"]
+}
