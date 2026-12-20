@@ -16,6 +16,9 @@ inputs:
   attest:
     description: Write an in-toto scan predicate to modelguard-predicate.json
     default: "false"
+  fail-on-unsafe:
+    description: Fail the job when any file is unsafe (or the gate denies)
+    default: "true"
 outputs:
   verdict:
     description: safe | review | unsafe
@@ -50,8 +53,13 @@ runs:
                     print(f"::warning file={f['path']}::{x['rule']}: {x['message']}")
         PY
         if [ "$MG_ATTEST" = "true" ]; then modelguard attest "$MG_PATH" > modelguard-predicate.json || true; fi
+        gate_rc=0
         if [ "$MG_GATE" = "true" ]; then
           POLICY="${MG_POLICY:-$GITHUB_ACTION_PATH/policy.json}"
-          modelguard gate "$MG_PATH" --policy "$POLICY" || exit 1
+          modelguard gate "$MG_PATH" --policy "$POLICY" || gate_rc=$?
         fi
-        exit $rc
+        echo "failed=$([ $rc -ne 0 ] || [ $gate_rc -ne 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+        exit 0  # outputs must survive; enforcement happens in the next step
+    - if: steps.scan.outputs.failed == 'true' && inputs.fail-on-unsafe == 'true'
+      shell: bash
+      run: echo "::error::ModelGuard blocked unsafe model content" && exit 1

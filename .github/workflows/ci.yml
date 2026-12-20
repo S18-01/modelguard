@@ -70,6 +70,11 @@ jobs:
         with:
           path: selftest/good
       - id: bad
+        uses: ./
+        with:
+          path: selftest/bad
+          fail-on-unsafe: "false"
+      - id: enforce
         continue-on-error: true
         uses: ./
         with:
@@ -77,4 +82,4 @@ jobs:
       - run: |
           test "${{ steps.good.outputs.verdict }}" = safe
           test "${{ steps.bad.outputs.verdict }}" = unsafe
-          test "${{ steps.bad.outcome }}" = failure
+          test "${{ steps.enforce.outcome }}" = failure
