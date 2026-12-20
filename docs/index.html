@@ -127,11 +127,23 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .reveal{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}.reveal.in{opacity:1;transform:none}
 @media(max-width:1100px){.view{grid-template-columns:1fr}.vr{border-left:0;border-top:1px solid var(--line)}#helix3d{min-height:280px}.fmt{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:860px){#hero3d{width:100%;right:0;opacity:.4}.lab,.vs,.how,.chain{grid-template-columns:1fr}.fmt{grid-template-columns:1fr 1fr}nav .links a:not(.gh){display:none}.op::after{display:none}.stats{gap:22px}}
+
+.sc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
+.sc-stat{padding:24px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.02)}
+.sc-stat b{display:block;font:700 40px/1.05 var(--d);letter-spacing:-.03em;color:var(--am)}
+.sc-stat span{display:block;margin-top:8px;font-size:14px;color:var(--mut)}
+.sc-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.sc-card{padding:22px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.02);transition:.2s}
+.sc-card:hover{border-color:var(--am);transform:translateY(-3px)}
+.sc-card h4{font-size:16px;margin-bottom:6px}
+.sc-card p{font-size:14px;color:var(--mut)}
+.sc-note{margin-top:16px;font-size:13px;color:var(--mut)}
+@media(max-width:960px){.sc-stats,.sc-cards{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
 <nav><div class="wrap"><a class="logo" href="#"><i></i>ModelGuard</a>
-<div class="links"><a href="#lab">Specimen lab</a><a href="#how">How it works</a><a href="#chain">Trust chain</a><a href="#run">Run it</a><a class="gh" href="https://github.com/S18-01/modelguard">GitHub ↗</a></div></div></nav>
+<div class="links"><a href="#lab">Specimen lab</a><a href="#how">How it works</a><a href="#scale">At scale</a><a href="#chain">Trust chain</a><a href="#run">Run it</a><a class="gh" href="https://github.com/S18-01/modelguard">GitHub ↗</a></div></div></nav>
 
 <header class="hero">
 <canvas id="hero3d" aria-hidden="true"></canvas>
@@ -175,6 +187,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <div class="op"><span class="k">03 · call</span><code>REDUCE</code><p>The callable runs, before a single weight is returned.</p></div>
 </div>
 <div class="fmt" id="fmt"></div>
+</div></section>
+
+<section id="scale"><div class="wrap">
+<div class="reveal"><span class="eyebrow">At scale</span><h2>Built to crawl a model hub, not one file.</h2><p class="sub">Concurrent, resumable and deduplicated, with every download verified against the hub's published hash.</p></div>
+<div class="sc-stats"><div class="sc-stat reveal"><b>~3,900/s</b><span>files scanned per second on 2 vCPUs</span></div><div class="sc-stat reveal"><b>5,000</b><span>artifacts per benchmark run, in CI on every push</span></div><div class="sc-stat reveal"><b>1×</b><span>each unique blob scanned once, across repos</span></div><div class="sc-stat reveal"><b>0</b><span>files ever loaded or executed</span></div></div>
+<div class="sc-cards"><div class="sc-card reveal"><h4>Batch + resume</h4><p>Process pool, results flushed per file; an interrupted crawl continues where it stopped.</p></div><div class="sc-card reveal"><h4>Hub crawler</h4><p>Skips oversize files before download, verifies LFS SHA-256, backs off on rate limits.</p></div><div class="sc-card reveal"><h4>Signed result</h4><p>A passing scan becomes an in-toto attestation for the image that ships the model.</p></div><div class="sc-card reveal"><h4>OpenSSF signatures</h4><p>Reads model.sig and cross-checks every signed file hash against disk.</p></div><div class="sc-card reveal"><h4>Action + hook</h4><p>A GitHub Action and a pre-commit hook stop a pickle before it lands.</p></div><div class="sc-card reveal"><h4>Fails closed</h4><p>Review verdicts, scan errors and empty directories never count as a pass.</p></div></div>
+<p class="sc-note">Synthetic benchmark; large checkpoints are bound by SHA-256 hashing at disk speed.</p>
 </div></section>
 
 <section id="chain"><div class="wrap">
