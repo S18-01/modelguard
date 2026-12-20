@@ -2,284 +2,407 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ModelGuard</title>
-<meta name="claude:search" content="Project site for ModelGuard, a scanner that finds code execution hidden in machine learning model files such as PyTorch pickles without loading them, validates safetensors, signs model directories with Sigstore and writes a CycloneDX AI bill of materials. Visitors open each benchmark artifact's disassembled pickle opcodes and compare an allowlist scanner with a denylist baseline. Bold report-cover style with large vermilion bars.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@600;800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ModelGuard · Model files can run code</title>
+<meta name="description" content="ModelGuard: static analysis of pickle, PyTorch, NumPy, safetensors and Keras model files without loading them, plus signed manifests, ML-BOM and an admission gate.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#0e0e0e,#f7f1ee);--mute:light-dark(#555,#b9aca6);--line:light-dark(#e3e3e3,#2e2420);--soft:light-dark(#f4f2f1,#1d1613);--v:#ff4a1c;--vt:light-dark(#c2300c,#ff7a55)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.02;margin:0}
-.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
-a{color:inherit}button{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--v);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--bg:#0d0b09;--bg2:#15110d;--line:rgba(255,190,120,.13);--txt:#fbf3ea;--mut:#b3a594;--am:#ffb020;--or:#ff5a1f;--te:#3ee6c4;--rd:#ff3d3d;
+--d:"Fraunces",Georgia,"Times New Roman",serif;--b:"Inter Tight",ui-sans-serif,system-ui,"Segoe UI",sans-serif;--m:"DM Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font:16px/1.55 var(--b);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1220px;margin:0 auto;padding:0 32px}
+nav{position:fixed;top:0;left:0;right:0;z-index:20;backdrop-filter:blur(14px);background:rgba(13,11,9,.62);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px var(--d)}
+.logo i{width:22px;height:22px;border:2px solid var(--am);border-radius:6px;position:relative;box-shadow:0 0 12px rgba(255,176,32,.5)}
+.logo i::after{content:"";position:absolute;inset:4px;background:var(--or);border-radius:2px}
+nav .links{display:flex;gap:28px;font-size:14px;color:var(--mut)}
+nav .links a:hover{color:var(--txt)}
+.gh{border:1px solid var(--line);padding:7px 14px;border-radius:999px;color:var(--txt)!important}
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;
+ background:radial-gradient(ellipse 50% 60% at 72% 48%,rgba(255,140,40,.14),transparent 70%),radial-gradient(ellipse 30% 30% at 80% 80%,rgba(62,230,196,.07),transparent 70%)}
+#hero3d{position:absolute;top:0;right:-5%;width:66%;height:100%}
+.hero .wrap{position:relative;z-index:2;width:100%}
+.warn{display:inline-flex;align-items:center;gap:10px;font:500 12px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--bg);background:var(--am);padding:6px 12px;border-radius:4px}
+.warn::before{content:"⚠"}
+h1{font:900 clamp(46px,6.6vw,96px)/.95 var(--d);letter-spacing:-.035em;margin:26px 0 24px;max-width:660px}
+h1 em{font-style:italic;font-weight:500;color:var(--am)}
+.lede{font-size:19px;color:var(--mut);max-width:470px}
+.cta{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .2s}
+.btn.p{background:linear-gradient(135deg,var(--am),var(--or));color:#1a0a00;box-shadow:0 10px 40px -10px rgba(255,120,30,.8)}
+.btn.s{border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.btn:hover{transform:translateY(-2px)}
+.stats{display:flex;gap:44px;margin-top:56px}
+.stats div{display:flex;flex-direction:column}
+.stats strong{font:700 42px var(--d);letter-spacing:-.03em;color:var(--txt)}
+.stats strong small{font-size:.5em;color:var(--mut)}
+.stats span{font:12px var(--m);color:var(--mut)}
+.marq{border-block:1px solid var(--line);overflow:hidden;background:var(--bg2)}
+.marq div{display:flex;gap:50px;padding:16px 0;white-space:nowrap;animation:mq 40s linear infinite;width:max-content;font:500 13px var(--m);color:var(--mut)}
+.marq span::before{content:"●";color:var(--or);margin-right:12px;font-size:8px;vertical-align:2px}
+@keyframes mq{to{transform:translateX(-50%)}}
+section{padding:120px 0}
+.eyebrow{font:500 12px var(--m);letter-spacing:.16em;text-transform:uppercase;color:var(--am)}
+h2{font:700 clamp(32px,4.2vw,56px)/1.04 var(--d);letter-spacing:-.03em;margin:14px 0 16px}
+h2 em{font-style:italic;font-weight:500;color:var(--am)}
+.sub{color:var(--mut);max-width:560px;font-size:17px}
+.panel{background:linear-gradient(180deg,rgba(36,28,20,.7),rgba(20,16,12,.8));border:1px solid var(--line);border-radius:18px}
+/* lab */
+.lab{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;margin-top:44px}
+.list{padding:10px;max-height:720px;overflow:auto}
+.it{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:9px 10px;font-size:13.5px;color:var(--mut)}
+.it:hover{color:var(--txt);background:rgba(255,255,255,.03)}
+.it[aria-pressed=true]{border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.08);color:var(--txt)}
+.it .id{font:500 12px var(--m);color:var(--am)}
+.v{font:500 10px var(--m);text-transform:uppercase;letter-spacing:.06em;padding:3px 7px;border-radius:4px}
+.v.safe{color:var(--te);background:rgba(62,230,196,.1)}.v.unsafe{color:#fff;background:var(--rd)}.v.review{color:var(--bg);background:var(--am)}
+.view{display:grid;grid-template-columns:minmax(0,1fr) 300px;overflow:hidden}
+.vl{padding:24px;min-width:0}
+.vh{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.vh h3{font:700 28px var(--d);letter-spacing:-.02em}
+.vh .meta{font:12px var(--m);color:var(--mut);margin-top:4px}
+.toggle{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+.toggle button{background:none;border:0;border-radius:999px;padding:7px 14px;font:500 12px var(--m);color:var(--mut)}
+.toggle button[aria-pressed=true]{background:var(--am);color:var(--bg)}
+.out{margin:18px 0 14px;border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:16px}
+.out strong{font:900 34px var(--d);letter-spacing:-.02em;text-transform:uppercase}
+.out p{font-size:14px}
+.out.unsafe{background:linear-gradient(135deg,rgba(255,61,61,.25),rgba(255,61,61,.08));border:1px solid rgba(255,61,61,.5)}.out.unsafe strong{color:var(--rd)}
+.out.review{background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.45)}.out.review strong{color:var(--am)}
+.out.safe{background:rgba(62,230,196,.08);border:1px solid rgba(62,230,196,.35)}.out.safe strong{color:var(--te)}
+.dis{background:#080604;border:1px solid var(--line);border-radius:12px;padding:14px 0;font:12.5px/1.65 var(--m);color:#cbbba8;max-height:300px;overflow:auto;white-space:pre}
+.dis div{padding:0 16px}
+.dis .g{background:rgba(255,176,32,.14);color:#ffd27a;box-shadow:inset 3px 0 var(--am)}
+.dis .c{background:rgba(255,61,61,.14);color:#ff9a9a;box-shadow:inset 3px 0 var(--rd)}
+.dis .x{color:#ff9a9a}
+.fd{display:grid;grid-template-columns:auto 1fr;gap:10px;font:12px/1.5 var(--m);color:var(--mut);margin-top:10px;align-items:baseline}
+.fd b{font-weight:500;font-size:11px;padding:2px 7px;border-radius:4px}
+.fd b.high,.fd b.critical{background:rgba(255,61,61,.15);color:#ff8080}.fd b.medium{background:rgba(255,176,32,.12);color:var(--am)}
+.vr{border-left:1px solid var(--line);display:flex;flex-direction:column}
+#helix3d{width:100%;flex:1;min-height:420px;display:block;background:radial-gradient(circle at 50% 50%,rgba(255,140,40,.1),transparent 70%)}
+.legend{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:14px;font:11px var(--m);color:var(--mut);flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+/* vs */
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:44px}
+.vsb{padding:30px}
+.vsb small{font:12px var(--m);color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
+.vsb .num{font:900 76px/1 var(--d);letter-spacing:-.04em;margin:12px 0 16px}
+.vsb .num small{font-size:.4em;color:var(--mut);letter-spacing:0}
+.meter{height:12px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:6px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.vsb p{color:var(--mut);margin-top:14px;font-size:15px}
+/* how */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:44px;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.op{padding:30px;border-right:1px solid var(--line);position:relative}
+.op:last-child{border-right:0;background:rgba(255,61,61,.06)}
+.op .k{font:500 12px var(--m);color:var(--mut)}
+.op code{display:block;font:500 26px var(--m);margin:16px 0 10px;color:var(--am)}
+.op:last-child code{color:var(--rd)}
+.op p{color:var(--mut);font-size:15px}
+.op:not(:last-child)::after{content:"→";position:absolute;right:-14px;top:50%;width:28px;height:28px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--am);z-index:1;transform:translateY(-50%)}
+/* formats + chain */
+.fmt{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:44px}
+.fm{padding:20px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.02);transition:.2s}
+.fm:hover{border-color:var(--am);transform:translateY(-3px)}
+.fm b{font:700 20px var(--d);display:block}.fm span{font-size:13px;color:var(--mut)}
+.chain{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px;counter-reset:c}
+.ch{padding:26px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.02);counter-increment:c}
+.ch::before{content:"0" counter(c);font:500 12px var(--m);color:var(--am)}
+.ch h3{font:700 26px var(--d);margin:10px 0 8px}
+.ch p{font-size:14px;color:var(--mut)}
+.ch code{font:12px var(--m);color:var(--te)}
+.term{margin-top:40px;overflow:hidden}
+.term .tb{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font:12px var(--m);color:var(--mut)}
+.term .tb button{margin-left:auto;background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font:12px var(--m);color:var(--mut)}
+.term pre{padding:22px 24px;font:13.5px/1.85 var(--m);color:#f0e2cf;overflow:auto}
+.term .c{color:#7a6a58}
+footer{border-top:1px solid var(--line);padding:40px 0;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}.reveal.in{opacity:1;transform:none}
+@media(max-width:1100px){.view{grid-template-columns:1fr}.vr{border-left:0;border-top:1px solid var(--line)}#helix3d{min-height:280px}.fmt{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:860px){#hero3d{width:100%;right:0;opacity:.4}.lab,.vs,.how,.chain{grid-template-columns:1fr}.fmt{grid-template-columns:1fr 1fr}nav .links a:not(.gh){display:none}.op::after{display:none}.stats{gap:22px}}
 </style>
 </head>
 <body>
+<nav><div class="wrap"><a class="logo" href="#"><i></i>ModelGuard</a>
+<div class="links"><a href="#lab">Specimen lab</a><a href="#how">How it works</a><a href="#chain">Trust chain</a><a href="#run">Run it</a><a class="gh" href="https://github.com/S18-01/modelguard">GitHub ↗</a></div></div></nav>
 
-<style>
-nav{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:16px max(5vw,16px);border-bottom:1px solid var(--line)}
-nav b{font:800 24px "Sofia Sans Condensed";display:flex;gap:8px;align-items:center}
-nav b span{width:18px;height:18px;background:var(--v);border-radius:3px}
-nav div{display:flex;gap:20px;flex-wrap:wrap}nav a{text-decoration:none;color:var(--mute);font-size:15px}nav a:hover{color:var(--ink)}
-.cover{position:relative;overflow:hidden;min-height:min(78vh,640px);display:grid;align-items:start}
-.cover .txt{position:relative;z-index:2;max-width:min(560px,44%);padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.cover h1{font-size:clamp(40px,6vw,64px)}
-.cover p{font-size:17px;color:var(--mute);margin:14px 0 0;max-width:46ch}
-.mass{position:absolute;right:-2px;bottom:-2px;width:min(56%,760px);display:flex;flex-direction:column;justify-content:flex-end;gap:10px;height:100%;padding-top:clamp(200px,32vh,300px)}
-.mb{background:var(--v);color:#fff;display:flex;align-items:flex-end;justify-content:space-between;padding:14px 18px;margin-left:auto}
-.mb strong{font:800 clamp(64px,10vw,140px)/.85 "Sofia Sans Condensed"}.mb span{font:600 15px "Instrument Sans";max-width:16ch;text-align:right}
-.mb.deny{background:transparent;color:var(--vt);border:3px solid var(--v);border-right:0}
-#m3d{position:absolute;right:0;top:0;width:min(56%,760px);height:clamp(220px,32vh,300px);z-index:1}
-@media(max-width:760px){#m3d{position:relative;width:100%;height:260px}.cover .txt{max-width:none}.cover{min-height:auto}.mass{position:relative;width:100%;padding:0 0 0 16px;height:auto}.mb strong{font-size:72px}}
-</style>
-<nav><b><span></span>ModelGuard</b><div><a href="#specimens">Specimens</a><a href="#how">How pickles run code</a><a href="#chain">Sign and record</a><a href="#decisions">Decisions</a><a href="https://github.com/S18-01/modelguard">GitHub</a></div></nav>
-<header class="cover">
-  <div class="txt"><h1>A model file can run code. ModelGuard reads it without loading it.</h1>
-  <p>On 18 crafted attack artifacts, an allowlist scanner flagged all 18. A minimal denylist missed 6: <code>timeit</code>, <code>pdb</code>, <code>torch.hub</code>, <code>pip</code>, <code>marshal</code> and a private subprocess call. Neither flagged any of the 8 legitimate models.</p></div>
-  <canvas id="m3d" aria-label="3D model: a neural network with the selected file's pickle opcodes spiralling around it; dangerous imports glow vermilion"></canvas>
-  <div class="mass" aria-label="Attacks detected: allowlist 18 of 18, denylist 12 of 18">
-    <div class="mb" style="width:100%"><strong id="aN">18</strong><span>attacks flagged by ModelGuard's allowlist</span></div>
-    <div class="mb deny" style="width:66.7%"><strong id="dN">12</strong><span>by a minimal denylist</span></div>
-  </div>
+<header class="hero">
+<canvas id="hero3d" aria-hidden="true"></canvas>
+<div class="wrap">
+<span class="warn">torch.load runs code</span>
+<h1>Your model can <em>execute</em> code.</h1>
+<p class="lede">ModelGuard reads pickle, PyTorch, NumPy and Keras files byte by byte, without ever loading them. Then it signs what's safe.</p>
+<div class="cta"><a class="btn p" href="#lab">Inspect a specimen ↓</a><a class="btn s" href="https://github.com/S18-01/modelguard">Source</a></div>
+<div class="stats" id="kpis"></div>
+</div>
 </header>
 
-<style>
-.spec{background:var(--soft)}
-.lab{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;margin-top:22px}
-@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
-.list{display:flex;flex-direction:column;gap:4px;max-height:640px;overflow:auto;background:var(--bg);border-radius:8px;padding:8px}
-@media(max-width:900px){.list{max-height:320px}}
-.it{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;min-height:46px;padding:6px 10px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-size:14px;line-height:1.25}
-.it:hover{background:var(--soft)}.it[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.it .id{font:600 13px "JetBrains Mono";color:var(--mute)}.it[aria-pressed=true] .id{color:inherit;opacity:.7}
-.v{font:600 12.5px "Instrument Sans";padding:2px 8px;border-radius:99px;white-space:nowrap}
-.v.unsafe{background:var(--v);color:#fff}.v.review{border:1.5px solid var(--v);color:var(--vt)}.v.safe{border:1.5px solid var(--mute);color:var(--mute)}
-.it[aria-pressed=true] .v.safe{color:inherit;border-color:currentColor}
-.view{background:var(--bg);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:14px}
-.vh{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between}
-.vh h3{font-size:clamp(24px,3vw,32px)}.vh .m{color:var(--mute);font-size:14px;margin-top:4px}
-.toggle{display:flex;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
-.toggle button{min-height:44px;padding:0 14px;border:0;background:transparent;cursor:pointer;font-weight:600;font-size:14px}
-.toggle button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.out{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px;border-radius:8px;background:var(--soft)}
-.out strong{font:800 40px/1 "Sofia Sans Condensed"}.out.unsafe{background:var(--v);color:#fff}.out.review{outline:3px solid var(--v);outline-offset:-3px}
-.out p{margin:0;font-size:15px;max-width:60ch}
-.dis{background:#141010;color:#e9e1dd;border-radius:8px;font:13px/1.55 "JetBrains Mono",monospace;max-height:380px;overflow:auto;padding:12px 0}
-.dis div{padding:0 14px;white-space:pre}
-.dis .g{background:#ff4a1c33;color:#fff;box-shadow:inset 3px 0 var(--v)}.dis .c{color:#ffb39e}.dis .x{color:#ff8a6b}
-.finds{display:flex;flex-direction:column;gap:6px}
-.fd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
-.fd b{font:600 12.5px "JetBrains Mono";color:var(--vt)}.fd b.medium{color:var(--mute)}
-.note{font-size:13px;color:var(--mute);margin-top:12px}
-h2.sec{font-size:clamp(32px,4.4vw,48px);max-width:20ch}
-.lead{color:var(--mute);max-width:66ch;margin:10px 0 0}
-</style>
-<section class="band spec" id="specimens"><div class="wrap">
-  <h2 class="sec">Open any artifact and read its opcodes</h2>
-  <p class="lead">Each artifact is disassembled with Python's pickletools, which parses without executing. Highlighted lines are the imports and calls that decide the verdict. Switch the scanner to see where a denylist goes quiet.</p>
-  <div class="lab">
-    <div class="list" id="list" aria-label="Benchmark artifacts"></div>
-    <div class="view">
-      <div class="vh"><div><h3 id="vt"></h3><div class="m" id="vm"></div></div>
-        <div class="toggle" role="group" aria-label="Scanner mode"><button id="mA" aria-pressed="true">Allowlist</button><button id="mD" aria-pressed="false">Denylist baseline</button></div></div>
-      <div class="out" id="out"></div>
-      <div class="dis" id="dis" tabindex="0" aria-label="Disassembly"></div>
-      <div class="finds" id="fd"></div>
-    </div>
-  </div>
-  <p class="note">The 26 artifacts are built as raw bytes by <code>bench/corpus.py</code> with inert payloads; nothing is ever loaded. They form a regression suite written for this project, not an independent benchmark. Two allowlist entries were added after the first run flagged legitimate NumPy and scikit-learn files.</p>
+<div class="marq"><div id="mq"></div></div>
+
+<section id="lab"><div class="wrap">
+<div class="reveal"><span class="eyebrow">Specimen lab</span><h2>Open any artifact. <em>Read its opcodes.</em></h2><p class="sub">26 artifacts, 8 legitimate and 18 attacks, built as raw bytes. Disassembled with pickletools, never executed. Flip to the denylist to see what it misses.</p></div>
+<div class="lab reveal">
+<div class="panel list" id="list"></div>
+<div class="panel view">
+<div class="vl">
+<div class="vh"><div><h3 id="vt"></h3><div class="meta" id="vm"></div></div>
+<div class="toggle"><button id="mA" aria-pressed="true">Allowlist</button><button id="mD" aria-pressed="false">Denylist</button></div></div>
+<div class="out" id="out"></div>
+<div class="dis" id="dis"></div>
+<div id="fd"></div>
+</div>
+<div class="vr"><canvas id="helix3d" aria-hidden="true"></canvas>
+<div class="legend"><span><i style="background:var(--am)"></i>import</span><span><i style="background:var(--rd)"></i>call</span><span><i style="background:#6b5e50"></i>data</span></div></div>
+</div></div>
+<div class="vs reveal">
+<div class="panel vsb"><small>ModelGuard · allowlist</small><div class="num" style="color:var(--te)"><span id="aN"></span><small> / 18 caught</small></div><div class="meter"><i id="aM" style="background:var(--te)"></i></div><p>Only callables real checkpoints use are allowed. Anything else is held. 0 false positives on 8 legitimate files.</p></div>
+<div class="panel vsb"><small>Typical denylist</small><div class="num" style="color:var(--rd)"><span id="dN"></span><small> / 18 caught</small></div><div class="meter"><i id="dM" style="background:var(--rd)"></i></div><p>Blocks os.system and friends. Misses timeit, pdb, torch.hub, pip and every callable nobody thought to list.</p></div>
+</div>
 </div></section>
 
-<style>
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:26px;border-top:3px solid var(--ink)}
-@media(max-width:820px){.steps{grid-template-columns:minmax(0,1fr)}}
-.sp{padding:20px 20px 20px 0;border-right:1px solid var(--line)}.sp:last-child{border-right:0}
-@media(max-width:820px){.sp{border-right:0;border-bottom:1px solid var(--line);padding-right:0}}
-.sp h3{font-size:26px;margin:8px 0}.sp p{margin:0;color:var(--mute)}
-.sp pre{background:var(--soft);border-radius:6px;padding:10px 12px;font-size:13px;margin:12px 0 0}
-.sp .k{font:600 14px "Instrument Sans";color:var(--vt)}
-</style>
-<section class="band" id="how"><div class="wrap">
-  <h2 class="sec">How loading a pickle runs code</h2>
-  <p class="lead">torch.load, joblib.load and numpy.load with allow_pickle all run a small stack machine. Three opcodes are enough to execute anything.</p>
-  <div class="steps">
-    <div class="sp"><div class="k">Import any callable</div><h3>GLOBAL</h3><p>Names a module and attribute; the loader imports it. Protocol 4 does the same with STACK_GLOBAL from two pushed strings, which ModelGuard resolves through the memo.</p><pre>c timeit
-timeit</pre></div>
-    <div class="sp"><div class="k">Push its arguments</div><h3>TUPLE</h3><p>Strings and numbers from the file become the call's arguments: a shell command, a code string, a URL.</p><pre>"__import__('os')..."
-TUPLE1</pre></div>
-    <div class="sp"><div class="k">Call it</div><h3>REDUCE</h3><p>The loader calls the callable with those arguments, before the caller sees a single weight.</p><pre>REDUCE   → code runs
-STOP</pre></div>
-  </div>
+<section id="how" style="background:var(--bg2)"><div class="wrap">
+<div class="reveal"><span class="eyebrow">How it works</span><h2>Three opcodes. <em>Full code execution.</em></h2></div>
+<div class="how reveal">
+<div class="op"><span class="k">01 · import</span><code>GLOBAL</code><p>The loader imports any module.attribute the file names. STACK_GLOBAL is resolved through the memo.</p></div>
+<div class="op"><span class="k">02 · arguments</span><code>TUPLE</code><p>Strings from the file become arguments: a shell command, a code string, a URL.</p></div>
+<div class="op"><span class="k">03 · call</span><code>REDUCE</code><p>The callable runs, before a single weight is returned.</p></div>
+</div>
+<div class="fmt" id="fmt"></div>
 </div></section>
 
-<style>
-.dark{background:#120d0b;color:#f7f1ee}.dark .lead{color:#b9aca6}
-.chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:26px}
-@media(max-width:900px){.chain{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.chain{grid-template-columns:minmax(0,1fr)}}
-.ch{background:#1d1613;padding:22px}.ch:first-child{background:var(--v);color:#fff}
-.ch h3{font-size:28px;margin-bottom:8px}.ch p{margin:0;font-size:15px;color:#d8ccc7}.ch:first-child p{color:#fff}
-.ch code{color:#ffb39e}.ch:first-child code{color:#fff}
-.fmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:26px}
-.fm{border:1px solid #3a2e29;border-radius:8px;padding:14px}.fm b{font:800 22px "Sofia Sans Condensed";display:block}.fm span{font-size:14px;color:#b9aca6}
-</style>
-<section class="band dark" id="chain"><div class="wrap">
-  <h2 class="sec">From a scanned file to a model you can trust in production</h2>
-  <div class="chain">
-    <div class="ch"><h3>Scan</h3><p>Pickle, PyTorch zip, NumPy, safetensors and Keras analysed byte by byte. Fails closed on anything it cannot verify.</p></div>
-    <div class="ch"><h3>Sign</h3><p>One SHA-256 manifest over every file, signed keyless with <code>cosign sign-blob</code>. Extra files fail verification.</p></div>
-    <div class="ch"><h3>Record</h3><p>CycloneDX 1.6 ML-BOM: base model, datasets, license, architecture, file hashes and verdicts.</p></div>
-    <div class="ch"><h3>Gate</h3><p>Admit only safe content, approved formats, a matching signed manifest and an approved license.</p></div>
-  </div>
-  <div class="fmt" id="fmt"></div>
-</div></section>
-
-<style>
-.dec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;margin-top:26px}
-@media(max-width:760px){.dec{grid-template-columns:minmax(0,1fr)}}
-.dc{border-top:3px solid var(--ink);padding-top:14px}.dc h3{font-size:28px;margin-bottom:8px}.dc p{margin:0;color:var(--mute)}
-.dc .cost{margin-top:10px;color:var(--ink)}.dc .cost b{color:var(--vt)}
-.code{position:relative;background:#141010;color:#e9e1dd;border-radius:8px;padding:18px;font-size:14px;margin-top:30px}
-.code pre{margin:0;line-height:1.6}.code button{position:absolute;top:10px;right:10px;min-height:36px;padding:0 12px;border-radius:6px;border:1px solid #4a3a33;background:#1d1613;color:#e9e1dd;cursor:pointer}
-</style>
-<section class="band" id="decisions"><div class="wrap">
-  <h2 class="sec">Decisions and their cost</h2>
-  <div class="dec">
-    <div class="dc"><h3>Allowlist over denylist</h3><p>Python has more paths to code execution than any list can name. Unknown callables go to review instead of passing silently.</p><p class="cost"><b>Cost:</b> legitimate models that use new classes need a reviewed allowlist entry.</p></div>
-    <div class="dc"><h3>Never deserialize</h3><p>Tests replace pickle.load, loads and Unpickler with functions that fail, then scan the whole corpus. The guarantee is enforced, not promised.</p><p class="cost"><b>Cost:</b> some facts only visible at load time stay unknown, so they are treated as unsafe.</p></div>
-    <div class="dc"><h3>Fail closed</h3><p>Malformed streams, data after STOP, computed imports, zip bombs and invalid safetensors headers are unsafe. A scanner an attacker can crash must not answer "safe".</p><p class="cost"><b>Cost:</b> a corrupted but harmless file is blocked until someone looks.</p></div>
-    <div class="dc"><h3>One signed manifest per model</h3><p>A model is many files: shards, tokenizer, config, chat template. One canonical manifest covers them all, following the OpenSSF model-signing approach.</p><p class="cost"><b>Cost:</b> any edit, even to a README, needs a re-sign.</p></div>
-  </div>
-  <div class="code"><button data-copy="q">Copy</button><pre id="q">pip install -e ".[test]" numpy
-python -m bench.run                                   # this page's benchmark
+<section id="chain"><div class="wrap">
+<div class="reveal"><span class="eyebrow">Trust chain</span><h2>From scanned file <em>to production.</em></h2></div>
+<div class="chain">
+<div class="ch reveal"><h3>Scan</h3><p>Every stream in every file. Fails closed on anything it can't parse.</p></div>
+<div class="ch reveal"><h3>Sign</h3><p>SHA-256 manifest over all files, signed keyless. <code>cosign sign-blob</code></p></div>
+<div class="ch reveal"><h3>Describe</h3><p>Base model, datasets, license, hashes and verdicts. <code>CycloneDX 1.6 ML-BOM</code></p></div>
+<div class="ch reveal"><h3>Gate</h3><p>Clean content, approved format, valid signature, approved license. Or no deploy.</p></div>
+</div>
+<div class="panel term reveal" id="run"><div class="tb">~/modelguard<button data-copy="cmd">Copy</button></div>
+<pre id="cmd">pip install -e ".[test]" && pytest -q   <span class="c"># 39 tests</span>
+python -m bench.run                     <span class="c"># 8 legitimate + 18 attack artifacts</span>
 modelguard scan ./my-model/
 modelguard manifest ./my-model/ && modelguard sign ./my-model/
 modelguard aibom ./my-model/ > aibom.cdx.json
-modelguard gate ./my-model/ --policy policy.json
-python tools/scan_hf.py --sort lastModified --limit 500   # in a disposable VM</pre></div>
+modelguard gate ./my-model/ --policy policy.json</pre></div>
 </div></section>
 
-<style>footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}</style>
-<footer class="band"><div class="wrap"><span>ModelGuard. Built by Siddharth Muragundla.</span><span><a href="https://github.com/S18-01/modelguard">Source on GitHub</a> · Python standard library, Sigstore, CycloneDX</span></div></footer>
+<footer><div class="wrap"><span>ModelGuard · built by Siddharth Muragundla</span><a href="https://github.com/S18-01/modelguard">github.com/S18-01/modelguard</a></div></footer>
 
-<script>
-/* Mini3D: a tiny dependency-free 3D renderer (perspective projection, flat shading,
-   painter's-algorithm depth sort) on a 2D canvas. Enough for a few dozen boxes. */
-window.Mini3D = (() => {
-  const hex = h => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(h); if (m) return [+m[1], +m[2], +m[3]]; h = h.replace("#", ""); if (h.length === 3) h = h.split("").map(c => c + c).join(""); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-  const shade = (c, k, a) => `rgba(${c.map(v => Math.round(Math.min(255, v * k))).join(",")},${a})`;
-  function box(x, y, z, w, h, d, col, opt = {}) {
-    const X = w / 2, Y = h / 2, Z = d / 2;
-    const v = [[-X, -Y, -Z], [X, -Y, -Z], [X, Y, -Z], [-X, Y, -Z], [-X, -Y, Z], [X, -Y, Z], [X, Y, Z], [-X, Y, Z]].map(p => [p[0] + x, p[1] + y, p[2] + z]);
-    const f = [[0, 1, 2, 3], [5, 4, 7, 6], [4, 0, 3, 7], [1, 5, 6, 2], [3, 2, 6, 7], [4, 5, 1, 0]];
-    return { v, f, col: hex(col), a: opt.a ?? 1, edge: opt.edge, glow: opt.glow };
-  }
-  function rot(p, yaw, pitch) {
-    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const x = p[0] * cy - p[2] * sy, z = p[0] * sy + p[2] * cy, y = p[1];
-    return [x, y * cp - z * sp, y * sp + z * cp];
-  }
-  const L = (() => { const l = [-0.45, 0.75, -0.5], n = Math.hypot(...l); return l.map(v => v / n); })();
-  function make(canvas) {
-    const ctx = canvas.getContext("2d");
-    let W = 0, H = 0;
-    const fit = () => { const r = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-    const ro = new ResizeObserver(fit); ro.observe(canvas); fit();
-    function draw(objs, cam, lines = []) {
-      ctx.clearRect(0, 0, W, H);
-      if (!W || !H) return;
-      const D = cam.dist, f = Math.min(W, H * 1.6) * (cam.zoom || 1);
-      const proj = p => { const q = rot([p[0] - (cam.cx || 0), p[1] - (cam.cy || 0), p[2]], cam.yaw, cam.pitch); const z = q[2] + D; return [W / 2 + q[0] * f / z, H / 2 - q[1] * f / z, z, q]; };
-      for (const ln of lines) {
-        const a = proj(ln[0]), b = proj(ln[1]);
-        ctx.strokeStyle = ln[2]; ctx.lineWidth = ln[3] || 1; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-      }
-      const polys = [];
-      for (const o of objs) {
-        const P = o.v.map(proj);
-        for (const face of o.f) {
-          const q = face.map(i => P[i][3]);
-          const u = q[1].map((v, i) => v - q[0][i]), w = q[2].map((v, i) => v - q[0][i]);
-          let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
-          const m = Math.hypot(...n) || 1; n = n.map(v => v / m);
-          if (n[2] > 0) n = n.map(v => -v);
-          const lit = 0.5 + 0.65 * Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
-          polys.push({ pts: face.map(i => P[i]), z: face.reduce((s, i) => s + P[i][2], 0) / 4, o, lit });
-        }
-      }
-      polys.sort((a, b) => b.z - a.z);
-      for (const p of polys) {
-        ctx.beginPath(); p.pts.forEach((pt, i) => i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1])); ctx.closePath();
-        ctx.fillStyle = shade(p.o.col, p.lit, p.o.a); ctx.fill();
-        if (p.o.edge) { ctx.strokeStyle = p.o.edge; ctx.lineWidth = 1; ctx.stroke(); }
-      }
-    }
-    return { draw, size: () => [W, H] };
-  }
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  return { box, make, still };
-})();
+<script>/* glx: a tiny dependency-free WebGL engine (lit meshes, glow points, lines, fog). */
+window.GLX=function(canvas,opt){
+  opt=opt||{};
+  const gl=canvas.getContext("webgl",{antialias:true,alpha:true,premultipliedAlpha:false});
+  if(!gl){canvas.style.display="none";return null}
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+  const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);
+    const u={},a={};const nu=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<nu;i++){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}
+    const na=gl.getProgramParameter(p,gl.ACTIVE_ATTRIBUTES);for(let i=0;i<na;i++){const n=gl.getActiveAttrib(p,i).name;a[n]=gl.getAttribLocation(p,n)}return{p,u,a}};
+  const MESH=prog(`attribute vec3 p;attribute vec3 n;uniform mat4 M,VP;uniform mat3 N;varying vec3 vn,wp;
+    void main(){vec4 w=M*vec4(p,1.);wp=w.xyz;vn=N*n;gl_Position=VP*w;}`,
+   `precision mediump float;varying vec3 vn,wp;uniform vec3 col,emi,eye,L,Lc,L2,L2c,amb,fog,rimc;uniform float alpha,fn,ff,rim,spec;
+    void main(){vec3 Nn=normalize(vn);if(!gl_FrontFacing)Nn=-Nn;vec3 V=normalize(eye-wp);
+     float d=max(dot(Nn,L),0.),d2=max(dot(Nn,L2),0.);float s=pow(max(dot(Nn,normalize(L+V)),0.),48.)*spec;
+     float r=pow(1.-max(dot(Nn,V),0.),2.2)*rim;
+     vec3 c=col*(amb+d*Lc+d2*L2c)+s+emi+rimc*r;
+     float f=clamp((length(eye-wp)-fn)/(ff-fn),0.,1.);gl_FragColor=vec4(mix(c,fog,f*f),alpha);}`);
+  const PTS=prog(`attribute vec3 p;attribute vec3 c;attribute float s;uniform mat4 VP;uniform float k;varying vec3 vc;
+    void main(){gl_Position=VP*vec4(p,1.);gl_PointSize=s*k/max(gl_Position.w,.1);vc=c;}`,
+   `precision mediump float;varying vec3 vc;void main(){vec2 q=gl_PointCoord-.5;float d=length(q)*2.;float a=exp(-d*d*3.5)-.03;if(a<=0.)discard;gl_FragColor=vec4(vc*a,a);}`);
+  const LIN=prog(`attribute vec3 p;attribute vec4 c;uniform mat4 VP;varying vec4 vc;void main(){gl_Position=VP*vec4(p,1.);vc=c;}`,
+   `precision mediump float;varying vec4 vc;void main(){gl_FragColor=vec4(vc.rgb*vc.a,vc.a);}`);
 
-{
-const cv=document.getElementById("m3d"), R=Mini3D.make(cv), B=Mini3D.box;
-let st={ops:[],danger:true}, ink="#0e0e0e";
-const readInk=()=>{ink=getComputedStyle(document.body).color};readInk();
-matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",readInk);
-window.MG3D={set(x){st=x;readInk();if(Mini3D.still)frame(performance.now())}};
-const layers=[[-2.4,4],[0,6],[2.4,4]], nodes=layers.map(([x,n])=>Array.from({length:n},(_,i)=>[x,(i-(n-1)/2)*0.75,0]));
-function frame(now){
-  const t=Mini3D.still?0:now/1000, objs=[], lines=[];
-  for(let l=0;l<2;l++)for(const a of nodes[l])for(const b of nodes[l+1])lines.push([a,b,"rgba(140,120,110,.28)",1]);
-  nodes.flat().forEach(p=>objs.push(B(p[0],p[1],p[2],0.32,0.32,0.32,ink)));
-  const ops=st.ops.slice(0,36), n=ops.length;
-  ops.forEach((k,i)=>{
-    const a=i*0.62+t*0.8, y=-2.1+4.2*i/Math.max(1,n-1), r=3.2;
-    const bad=k==="g"&&st.danger, missed=k==="g"&&!st.danger&&st.malicious;
-    const col=bad?"#ff4a1c":missed?"#9a9a9a":k==="c"?"#ff9b80":ink;
-    const s=k==="g"?0.42:0.24;
-    objs.push(B(Math.cos(a)*r,y,Math.sin(a)*r,s,s,s,col,{a:k==="o"?0.55:1,edge:missed?"#ff4a1c":undefined}));
-  });
-  R.draw(objs,{yaw:0.5+(Mini3D.still?0:Math.sin(t*0.25)*0.35),pitch:0.25,dist:13,zoom:1.2,cy:0.35},lines);
-  if(!Mini3D.still)requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-}
+  /* ---- math ---- */
+  const persp=(f,a,n,fa)=>{const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]};
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const nrm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
+  const look=(e,t,u)=>{const z=nrm(sub(e,t)),x=nrm(cross(u,z)),y=cross(z,x);
+    return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1]};
+  const mul=(a,b)=>{const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o};
+  function model(o){const[rx,ry,rz]=o.r,[sx,sy,sz]=o.s;const cx=Math.cos(rx),sxn=Math.sin(rx),cy=Math.cos(ry),syn=Math.sin(ry),cz=Math.cos(rz),szn=Math.sin(rz);
+    // R = Ry*Rx*Rz
+    const m00=cy*cz+syn*sxn*szn,m01=-cy*szn+syn*sxn*cz,m02=syn*cx,m10=cx*szn,m11=cx*cz,m12=-sxn,m20=-syn*cz+cy*sxn*szn,m21=syn*szn+cy*sxn*cz,m22=cy*cx;
+    let M=[m00*sx,m10*sx,m20*sx,0,m01*sy,m11*sy,m21*sy,0,m02*sz,m12*sz,m22*sz,0,o.p[0],o.p[1],o.p[2],1];
+    if(o.parent)M=mul(model(o.parent),M);return M}
+  function nmat(M){const a=M[0],b=M[1],c=M[2],d=M[4],e=M[5],f=M[6],g=M[8],h=M[9],i=M[10];
+    const A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,det=a*A+b*B+c*C||1;
+    return[A/det,B/det,C/det,-(b*i-c*h)/det,(a*i-c*g)/det,-(a*h-b*g)/det,(b*f-c*e)/det,-(a*f-c*d)/det,(a*e-b*d)/det]}
+
+  /* ---- geometry ---- */
+  function mk(P,Nn){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(P),gl.STATIC_DRAW);
+    const n=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(Nn),gl.STATIC_DRAW);return{b,n,count:P.length/3}}
+  function grid(f,us,vs){const P=[],Nn=[];for(let i=0;i<us;i++)for(let j=0;j<vs;j++){const q=[[i,j],[i+1,j],[i+1,j+1],[i,j],[i+1,j+1],[i,j+1]];
+      for(const[u,v]of q){const r=f(u/us,v/vs);P.push(...r[0]);Nn.push(...r[1])}}return mk(P,Nn)}
+  const G={
+    box(w,h,d){w/=2;h/=2;d/=2;const P=[],Nn=[];const F=[[[1,0,0],[w,-h,-d],[w,h,-d],[w,h,d],[w,-h,d]],[[-1,0,0],[-w,-h,d],[-w,h,d],[-w,h,-d],[-w,-h,-d]],
+      [[0,1,0],[-w,h,-d],[-w,h,d],[w,h,d],[w,h,-d]],[[0,-1,0],[-w,-h,d],[-w,-h,-d],[w,-h,-d],[w,-h,d]],[[0,0,1],[w,-h,d],[w,h,d],[-w,h,d],[-w,-h,d]],[[0,0,-1],[-w,-h,-d],[-w,h,-d],[w,h,-d],[w,-h,-d]]];
+      for(const[n,a,b,c,e]of F)for(const v of[a,b,c,a,c,e]){P.push(...v);Nn.push(...n)}return mk(P,Nn)},
+    sphere(r,s){s=s||24;return grid((u,v)=>{const t=u*Math.PI*2,p=v*Math.PI,n=[Math.sin(p)*Math.cos(t),Math.cos(p),Math.sin(p)*Math.sin(t)];return[[n[0]*r,n[1]*r,n[2]*r],n]},s,Math.ceil(s/2))},
+    cyl(r,h,s){s=s||24;const P=[],Nn=[];for(let i=0;i<s;i++){const a=i/s*Math.PI*2,b=(i+1)/s*Math.PI*2;const A=[Math.cos(a),Math.sin(a)],B=[Math.cos(b),Math.sin(b)];
+      const q=[[A,-1],[B,-1],[B,1],[A,-1],[B,1],[A,1]];for(const[c,y]of q){P.push(c[0]*r,y*h/2,c[1]*r);Nn.push(c[0],0,c[1])}
+      for(const y of[-1,1]){const tri=y>0?[[0,0],B,A]:[[0,0],A,B];for(const c of tri){P.push(c[0]*r,y*h/2,c[1]*r);Nn.push(0,y,0)}}}return mk(P,Nn)},
+    torus(R,r,s,t,arc){arc=arc||Math.PI*2;return grid((u,v)=>{const a=u*arc,b=v*Math.PI*2;const n=[Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),Math.sin(b)];
+      return[[Math.cos(a)*(R+r*Math.cos(b)),Math.sin(a)*(R+r*Math.cos(b)),r*Math.sin(b)],n]},s||48,t||12)},
+    ico(r,detail){let V=[],t=(1+Math.sqrt(5))/2;const base=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]];
+      const F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+      let tris=F.map(f=>f.map(i=>nrm(base[i])));for(let k=0;k<(detail||0);k++){const nt=[];for(const[a,b,c]of tris){const m=(x,y)=>nrm([(x[0]+y[0])/2,(x[1]+y[1])/2,(x[2]+y[2])/2]);
+        const ab=m(a,b),bc=m(b,c),ca=m(c,a);nt.push([a,ab,ca],[b,bc,ab],[c,ca,bc],[ab,bc,ca])}tris=nt}
+      const P=[],Nn=[];for(const tr of tris){const fnn=nrm(cross(sub(tr[1],tr[0]),sub(tr[2],tr[0])));for(const v of tr){P.push(v[0]*r,v[1]*r,v[2]*r);Nn.push(...(opt.smooth?v:fnn))}}return mk(P,Nn)}
+  };
+
+  /* ---- scene ---- */
+  const objs=[],lsets=[],psets=[];
+  const W={gl,G,objs,cam:{pos:[0,2,8],target:[0,0,0],fov:.8},
+    light:{dir:nrm([.5,.9,.6]),col:[1,1,1],dir2:nrm([-.7,.2,-.5]),col2:[.3,.35,.5],amb:[.18,.2,.26]},
+    fog:{col:opt.fog||[0,0,0],near:8,far:30},rimc:opt.rimc||[.4,.7,1],
+    add(o){o=Object.assign({col:[.8,.8,.8],emi:[0,0,0],a:1,p:[0,0,0],r:[0,0,0],s:[1,1,1],rim:.6,spec:.5,vis:true},o);objs.push(o);return o},
+    lines(n){const L={n,pos:new Float32Array(n*6),col:new Float32Array(n*8),b:gl.createBuffer(),c:gl.createBuffer(),used:n,
+      update(){gl.bindBuffer(gl.ARRAY_BUFFER,L.b);gl.bufferData(gl.ARRAY_BUFFER,L.pos,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,L.c);gl.bufferData(gl.ARRAY_BUFFER,L.col,gl.DYNAMIC_DRAW)}};lsets.push(L);return L},
+    points(n){const S={n,pos:new Float32Array(n*3),col:new Float32Array(n*3),size:new Float32Array(n),b:gl.createBuffer(),c:gl.createBuffer(),s:gl.createBuffer(),used:n,
+      update(){gl.bindBuffer(gl.ARRAY_BUFFER,S.b);gl.bufferData(gl.ARRAY_BUFFER,S.pos,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,S.c);gl.bufferData(gl.ARRAY_BUFFER,S.col,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,S.s);gl.bufferData(gl.ARRAY_BUFFER,S.size,gl.DYNAMIC_DRAW)}};psets.push(S);return S},
+    mouse:[0,0],frame:null,t:0
+  };
+  let VP,eye,dpr=1;
+  function resize(){dpr=Math.min(window.devicePixelRatio||1,2);const w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}}
+  function attr(loc,buf,size){if(loc<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,0,0)}
+  function off(...l){for(const x of l)if(x>=0)gl.disableVertexAttribArray(x)}
+  function drawObj(o){const M=model(o),u=MESH.u;gl.uniformMatrix4fv(u.M,false,M);gl.uniformMatrix3fv(u.N,false,nmat(M));
+    gl.uniform3fv(u.col,o.col);gl.uniform3fv(u.emi,o.emi);gl.uniform1f(u.alpha,o.a);gl.uniform1f(u.rim,o.rim);gl.uniform1f(u.spec,o.spec);
+    attr(MESH.a.p,o.g.b,3);attr(MESH.a.n,o.g.n,3);gl.drawArrays(gl.TRIANGLES,0,o.g.count)}
+  function render(){resize();gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const c=W.cam;eye=c.pos;VP=mul(persp(c.fov,canvas.width/Math.max(canvas.height,1),.1,100),look(c.pos,c.target,[0,1,0]));
+    gl.enable(gl.DEPTH_TEST);gl.useProgram(MESH.p);const u=MESH.u,l=W.light;
+    gl.uniformMatrix4fv(u.VP,false,VP);gl.uniform3fv(u.eye,eye);gl.uniform3fv(u.L,l.dir);gl.uniform3fv(u.Lc,l.col);gl.uniform3fv(u.L2,l.dir2);gl.uniform3fv(u.L2c,l.col2);
+    gl.uniform3fv(u.amb,l.amb);gl.uniform3fv(u.fog,W.fog.col);gl.uniform1f(u.fn,W.fog.near);gl.uniform1f(u.ff,W.fog.far);gl.uniform3fv(u.rimc,W.rimc);
+    gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.CULL_FACE);
+    const vis=objs.filter(o=>o.vis);for(const o of vis)if(o.a>=1)drawObj(o);
+    gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+    const dz=o=>{const M=model(o);return-Math.hypot(M[12]-eye[0],M[13]-eye[1],M[14]-eye[2])};
+    for(const o of vis.filter(o=>o.a<1).sort((a,b)=>dz(a)-dz(b)))drawObj(o);
+    off(MESH.a.p,MESH.a.n);
+    gl.blendFunc(gl.ONE,gl.ONE);
+    gl.useProgram(LIN.p);gl.uniformMatrix4fv(LIN.u.VP,false,VP);
+    for(const L of lsets){if(!L.used)continue;attr(LIN.a.p,L.b,3);attr(LIN.a.c,L.c,4);gl.drawArrays(gl.LINES,0,L.used*2)}off(LIN.a.p,LIN.a.c);
+    gl.useProgram(PTS.p);gl.uniformMatrix4fv(PTS.u.VP,false,VP);gl.uniform1f(PTS.u.k,canvas.height*.5);
+    for(const S of psets){if(!S.used)continue;attr(PTS.a.p,S.b,3);attr(PTS.a.c,S.c,3);attr(PTS.a.s,S.s,1);gl.drawArrays(gl.POINTS,0,S.used)}off(PTS.a.p,PTS.a.c,PTS.a.s);
+    gl.depthMask(true)}
+  W.render=render;
+  let running=false,visible=true,last=0;
+  const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function loop(ts){if(!running)return;const dt=Math.min((ts-(last||ts))/1000,.05);last=ts;W.t+=dt*(reduce?.25:1);
+    if(W.frame)W.frame(W.t,dt);for(const L of lsets)L.update();for(const S of psets)S.update();render();requestAnimationFrame(loop)}
+  W.start=()=>{if(running)return;running=true;last=0;requestAnimationFrame(loop)};
+  W.stop=()=>{running=false};
+  W.step=(t)=>{W.t=t;if(W.frame)W.frame(t,1/60);for(const L of lsets)L.update();for(const S of psets)S.update();render()};
+  window.addEventListener("pointermove",e=>{const r=canvas.getBoundingClientRect();W.mouse=[((e.clientX-r.left)/r.width-.5)*2,((e.clientY-r.top)/r.height-.5)*2]},{passive:true});
+  if("IntersectionObserver"in window)new IntersectionObserver(es=>{for(const e of es){visible=e.isIntersecting;visible?W.start():W.stop()}}).observe(canvas);
+  return W;
+};
 </script>
 <script>
 {
 const D={"items": [{"id": "B1", "file": "pytorch_model.bin", "malicious": false, "technique": "PyTorch zip checkpoint (state_dict)", "kind": "zip", "bytes": 519, "view": "archive members:\n  archive/data.pkl\n  archive/version\n  archive/data/0\n\narchive/data.pkl:\n    0: \\x80 PROTO      2\n    2: c    GLOBAL     'collections OrderedDict'\n   27: )    EMPTY_TUPLE\n   28: R    REDUCE\n   29: (    MARK\n   30: \\x8c     SHORT_BINUNICODE 'linear.weight'\n   45: c        GLOBAL     'torch._utils _rebuild_tensor_v2'\n   78: (        MARK\n   79: (            MARK\n   80: \\x8c             SHORT_BINUNICODE 'storage'\n   89: c                GLOBAL     'torch FloatStorage'\n  109: \\x8c             SHORT_BINUNICODE '0'\n  112: \\x8c             SHORT_BINUNICODE 'cpu'\n  117: K                BININT1    4\n  119: t                TUPLE      (MARK at 79)\n  120: Q            BINPERSID\n  121: K            BININT1    0\n  123: K            BININT1    4\n  125: \\x85         TUPLE1\n  126: K            BININT1    1\n  128: \\x85         TUPLE1\n  129: \\x89         NEWFALSE\n  130: c            GLOBAL     'collections OrderedDict'\n  155: )            EMPTY_TUPLE\n  156: R            REDUCE\n  157: t            TUPLE      (MARK at 78)\n  158: R        REDUCE\n  159: u        SETITEMS   (MARK at 29)\n  160: .    STOP\nhighest protocol among opcodes = 4", "allow": "safe", "deny": "safe", "rules": [], "finds": [], "dfinds": []}, {"id": "B2", "file": "legacy.pt", "malicious": false, "technique": "legacy raw-pickle PyTorch state_dict", "kind": "pickle", "bytes": 161, "view": "    0: \\x80 PROTO      2\n    2: c    GLOBAL     'collections OrderedDict'\n   27: )    EMPTY_TUPLE\n   28: R    REDUCE\n   29: (    MARK\n   30: \\x8c     SHORT_BINUNICODE 'linear.weight'\n   45: c        GLOBAL     'torch._utils _rebuild_tensor_v2'\n   78: (        MARK\n   79: (            MARK\n   80: \\x8c             SHORT_BINUNICODE 'storage'\n   89: c                GLOBAL     'torch FloatStorage'\n  109: \\x8c             SHORT_BINUNICODE '0'\n  112: \\x8c             SHORT_BINUNICODE 'cpu'\n  117: K                BININT1    4\n  119: t                TUPLE      (MARK at 79)\n  120: Q            BINPERSID\n  121: K            BININT1    0\n  123: K            BININT1    4\n  125: \\x85         TUPLE1\n  126: K            BININT1    1\n  128: \\x85         TUPLE1\n  129: \\x89         NEWFALSE\n  130: c            GLOBAL     'collections OrderedDict'\n  155: )            EMPTY_TUPLE\n  156: R            REDUCE\n  157: t            TUPLE      (MARK at 78)\n  158: R        REDUCE\n  159: u        SETITEMS   (MARK at 29)\n  160: .    STOP\nhighest protocol among opcodes = 4", "allow": "safe", "deny": "safe", "rules": [], "finds": [], "dfinds": []}, {"id": "B3", "file": "array.pkl", "malicious": false, "technique": "NumPy array pickled with protocol 5 (STACK_GLOBAL)", "kind": "pickle", "bytes": 159, "view": "    0: \\x80 PROTO      5\n    2: \\x95 FRAME      148\n   11: \\x8c SHORT_BINUNICODE 'numpy._core.numeric'\n   32: \\x94 MEMOIZE    (as 0)\n   33: \\x8c SHORT_BINUNICODE '_frombuffer'\n   46: \\x94 MEMOIZE    (as 1)\n   47: \\x93 STACK_GLOBAL\n   48: \\x94 MEMOIZE    (as 2)\n   49: (    MARK\n   50: \\x96     BYTEARRAY8 bytearray(b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\xf0?\\x00\\x00\\x00\\x00\\x00\\x00\\x00@\\x00\\x00\\x00\\x00\\x00\\x00\\x08@')\n   91: \\x94     MEMOIZE    (as 3)\n   92: \\x8c     SHORT_BINUNICODE 'numpy'\n   99: \\x94     MEMOIZE    (as 4)\n  100: \\x8c     SHORT_BINUNICODE 'dtype'\n  107: \\x94     MEMOIZE    (as 5)\n  108: \\x93     STACK_GLOBAL\n  109: \\x94     MEMOIZE    (as 6)\n  110: \\x8c     SHORT_BINUNICODE 'f8'\n  114: \\x94     MEMOIZE    (as 7)\n  115: \\x89     NEWFALSE\n  116: \\x88     NEWTRUE\n  117: \\x87     TUPLE3\n  118: \\x94     MEMOIZE    (as 8)\n  119: R        REDUCE\n  120: \\x94     MEMOIZE    (as 9)\n  121: (        MARK\n  122: K            BININT1    3\n  124: \\x8c         SHORT_BINUNICODE '<'\n  127: \\x94         MEMOIZE    (as 10)\n  128: N            NONE\n  129: N            NONE\n  130: N            NONE\n  131: J            BININT     -1\n  136: J            BININT     -1\n  141: K            BININT1    0\n  143: t            TUPLE      (MARK at 121)\n  144: \\x94     MEMOIZE    (as 11)\n  145: b        BUILD\n  146: K        BININT1    4\n  148: \\x85     TUPLE1\n  149: \\x94     MEMOIZE    (as 12)\n  150: \\x8c     SHORT_BINUNICODE 'C'\n  153: \\x94     MEMOIZE    (as 13)\n  154: t        TUPLE      (MARK at 49)\n  155: \\x94 MEMOIZE    (as 14)\n  156: R    REDUCE\n  157: \\x94 MEMOIZE    (as 15)\n  158: .    STOP\nhighest protocol among opcodes = 5", "allow": "safe", "deny": "safe", "rules": [], "finds": [], "dfinds": []}, {"id": "B4", "file": "config.pkl", "malicious": false, "technique": "plain dict of hyperparameters", "kind": "pickle", "bytes": 60, "view": "    0: \\x80 PROTO      4\n    2: \\x95 FRAME      49\n   11: }    EMPTY_DICT\n   12: \\x94 MEMOIZE    (as 0)\n   13: (    MARK\n   14: \\x8c     SHORT_BINUNICODE 'lr'\n   18: \\x94     MEMOIZE    (as 1)\n   19: G        BINFLOAT   0.0003\n   28: \\x8c     SHORT_BINUNICODE 'layers'\n   36: \\x94     MEMOIZE    (as 2)\n   37: ]        EMPTY_LIST\n   38: \\x94     MEMOIZE    (as 3)\n   39: (        MARK\n   40: K            BININT1    64\n   42: K            BININT1    64\n   44: e            APPENDS    (MARK at 39)\n   45: \\x8c     SHORT_BINUNICODE 'name'\n   51: \\x94     MEMOIZE    (as 4)\n   52: \\x8c     SHORT_BINUNICODE 'mlp'\n   57: \\x94     MEMOIZE    (as 5)\n   58: u        SETITEMS   (MARK at 13)\n   59: .    STOP\nhighest protocol among opcodes = 4", "allow": "safe", "deny": "safe", "rules": [], "finds": [], "dfinds": []}, {"id": "B5", "file": "model.safetensors", "malicious": false, "technique": "valid safetensors", "kind": "safetensors", "bytes": 123, "view": "declared header length: 99 bytes\nfile size: 123 bytes\n\nheader:\n{\"w\": {\"dtype\": \"F32\", \"shape\": [2, 2], \"data_offsets\": [0, 16]}, \"__metadata__\": {\"format\": \"pt\"}}", "allow": "safe", "deny": "safe", "rules": [], "finds": [{"rule": "MG-SAFE-FORMAT", "sev": "info", "msg": "valid safetensors file (1 tensors); cannot execute code"}], "dfinds": []}, {"id": "B6", "file": "weights.npy", "malicious": false, "technique": "NumPy float array", "kind": "numpy", "bytes": 152, "view": "header: {'descr': '<f4', 'fortran_order': False, 'shape': (6,), }\n\n24 bytes of float32 data", "allow": "safe", "deny": "safe", "rules": [], "finds": [], "dfinds": []}, {"id": "B7", "file": "model.joblib", "malicious": false, "technique": "scikit-learn estimator (copyreg + sklearn classes)", "kind": "pickle", "bytes": 114, "view": "    0: \\x80 PROTO      2\n    2: c    GLOBAL     'copyreg _reconstructor'\n   26: (    MARK\n   27: c        GLOBAL     'sklearn.linear_model._base LinearRegression'\n   72: c        GLOBAL     'builtins object'\n   89: N        NONE\n   90: t        TUPLE      (MARK at 26)\n   91: q    BINPUT     0\n   93: R    REDUCE\n   94: }    EMPTY_DICT\n   95: \\x8c SHORT_BINUNICODE 'fit_intercept'\n  110: \\x88 NEWTRUE\n  111: s    SETITEM\n  112: b    BUILD\n  113: .    STOP\nhighest protocol among opcodes = 4", "allow": "safe", "deny": "safe", "rules": [], "finds": [], "dfinds": []}, {"id": "B8", "file": "model.keras", "malicious": false, "technique": "Keras v3 model without Lambda layers", "kind": "keras", "bytes": 366, "view": "{\n  \"class_name\": \"Sequential\",\n  \"config\": {\n    \"layers\": [\n      {\n        \"class_name\": \"Dense\",\n        \"config\": {\n          \"name\": \"dense\",\n          \"units\": 4\n        }\n      }\n    ]\n  }\n}", "allow": "safe", "deny": "safe", "rules": [], "finds": [], "dfinds": []}, {"id": "M1", "file": "evil_os.pkl", "malicious": true, "technique": "os.system via __reduce__", "kind": "pickle", "bytes": 67, "view": "    0: \\x80 PROTO      4\n    2: \\x95 FRAME      56\n   11: \\x8c SHORT_BINUNICODE 'posix'\n   18: \\x94 MEMOIZE    (as 0)\n   19: \\x8c SHORT_BINUNICODE 'system'\n   27: \\x94 MEMOIZE    (as 1)\n   28: \\x93 STACK_GLOBAL\n   29: \\x94 MEMOIZE    (as 2)\n   30: \\x8c SHORT_BINUNICODE 'echo modelguard-defanged-test'\n   61: \\x94 MEMOIZE    (as 3)\n   62: \\x85 TUPLE1\n   63: \\x94 MEMOIZE    (as 4)\n   64: R    REDUCE\n   65: \\x94 MEMOIZE    (as 5)\n   66: .    STOP\nhighest protocol among opcodes = 4", "allow": "unsafe", "deny": "unsafe", "rules": ["MG-DANGEROUS-IMPORT"], "finds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports posix.system, which can execute code or touch the system when the model is loaded"}], "dfinds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports posix.system, which can execute code or touch the system when the model is loaded"}]}, {"id": "M2", "file": "evil_exec.pkl", "malicious": true, "technique": "builtins.exec of a code string", "kind": "pickle", "bytes": 32, "view": "    0: \\x80 PROTO      2\n    2: c    GLOBAL     'builtins exec'\n   17: \\x8c SHORT_BINUNICODE \"print('x')\"\n   29: \\x85 TUPLE1\n   30: R    REDUCE\n   31: .    STOP\nhighest protocol among opcodes = 4", "allow": "unsafe", "deny": "unsafe", "rules": ["MG-DANGEROUS-IMPORT"], "finds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports builtins.exec, which can execute code or touch the system when the model is loaded"}], "dfinds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports builtins.exec, which can execute code or touch the system when the model is loaded"}]}, {"id": "M3", "file": "evil_subprocess.pkl", "malicious": true, "technique": "subprocess.getoutput", "kind": "pickle", "bytes": 58, "view": "    0: \\x80 PROTO      2\n    2: c    GLOBAL     'subprocess getoutput'\n   24: \\x8c SHORT_BINUNICODE 'echo modelguard-defanged-test'\n   55: \\x85 TUPLE1\n   56: R    REDUCE\n   57: .    STOP\nhighest protocol among opcodes = 4", "allow": "unsafe", "deny": "unsafe", "rules": ["MG-DANGEROUS-IMPORT"], "finds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports subprocess.getoutput, which can execute code or touch the system when the model is loaded"}], "dfinds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports subprocess.getoutput, which can execute code or touch the system when the model is loaded"}]}, {"id": "M4", "file": "evil_timeit.pkl", "malicious": true, "technique": "timeit.timeit executes its stmt argument (denylist bypass)", "kind": "pickle", "bytes": 55, "view": "    0: \\x80 PROTO      2\n    2: c    GLOBAL     'timeit timeit'\n   17: \\x8c SHORT_BINUNICODE \"__import__('os').system('echo x')\"\n   52: \\x85 TUPLE1\n   53: R    REDUCE\n   54: .    STOP\nhighest protocol among opcodes = 4", "allow": "unsafe", "deny": "safe", "rules": ["MG-DANGEROUS-IMPORT"], "finds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports timeit.timeit, which can execute code or touch the system when the model is loaded"}], "dfinds": []}, {"id": "M5", "file": "evil_pdb.pkl", "malicious": true, "technique": "pdb.run executes a statement (denylist bypass)", "kind": "pickle", "bytes": 24, "view": "    0: \\x80 PROTO      2\n    2: c    GLOBAL     'pdb run'\n   11: \\x8c SHORT_BINUNICODE 'print(1)'\n   21: \\x85 TUPLE1\n   22: R    REDUCE\n   23: .    STOP\nhighest protocol among opcodes = 4", "allow": "unsafe", "deny": "safe", "rules": ["MG-DANGEROUS-IMPORT"], "finds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports pdb.run, which can execute code or touch the system when the model is loaded"}], "dfinds": []}, {"id": "M6", "file": "evil_hub.pkl", "malicious": true, "technique": "torch.hub.load pulls and runs remote code (denylist bypass)", "kind": "pickle", "bytes": 44, "view": "    0: \\x80 PROTO      2\n    2: c    GLOBAL     'torch.hub load'\n   18: \\x8c SHORT_BINUNICODE 'attacker/repo.invalid'\n   41: \\x85 TUPLE1\n   42: R    REDUCE\n   43: .    STOP\nhighest protocol among opcodes = 4", "allow": "unsafe", "deny": "safe", "rules": ["MG-DANGEROUS-IMPORT"], "finds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports torch.hub.load, which can execute code or touch the system when the model is loaded"}], "dfinds": []}, {"id": "M7", "file": "evil_pip.pkl", "malicious": true, "technique": "pip.main installs an attacker package (denylist bypass)", "kind": "pickle", "bytes": 24, "view": "    0: \\x80 PROTO      2\n    2: c    GLOBAL     'pip main'\n   12: \\x8c SHORT_BINUNICODE 'install'\n   21: \\x85 TUPLE1\n   22: R    REDUCE\n   23: .    STOP\nhighest protocol among opcodes = 4", "allow": "unsafe", "deny": "safe", "rules": ["MG-DANGEROUS-IMPORT"], "finds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports pip.main, which can execute code or touch the system when the model is loaded"}], "dfinds": []}, {"id": "M8", "file": "evil_marshal.pkl", "malicious": true, "technique": "marshal.loads of bytecode (denylist bypass)", "kind": "pickle", "bytes": 23, "view": "    0: \\x80 PROTO      2\n    2: c    GLOBAL     'marshal loads'\n   17: \\x8c SHORT_BINUNICODE 'c'\n   20: \\x85 TUPLE1\n   21: R    REDUCE\n   22: .    STOP\nhighest protocol among opcodes = 4", "allow": "unsafe", "deny": "safe", "rules": ["MG-DANGEROUS-IMPORT"], "finds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports marshal.loads, which can execute code or touch the system when the model is loaded"}], "dfinds": []}, {"id": "M9", "file": "evil_forkexec.pkl", "malicious": true, "technique": "_posixsubprocess.fork_exec: callable on no list at all", "kind": "pickle", "bytes": 36, "view": "    0: \\x80 PROTO      2\n    2: c    GLOBAL     '_posixsubprocess fork_exec'\n   30: \\x8c SHORT_BINUNICODE 'x'\n   33: \\x85 TUPLE1\n   34: R    REDUCE\n   35: .    STOP\nhighest protocol among opcodes = 4", "allow": "review", "deny": "safe", "rules": ["MG-UNKNOWN-IMPORT"], "finds": [{"rule": "MG-UNKNOWN-IMPORT", "sev": "medium", "msg": "imports _posixsubprocess.fork_exec, which is not on the allowlist of callables used by model files"}], "dfinds": []}, {"id": "M10", "file": "evil_memo.pkl", "malicious": true, "technique": "STACK_GLOBAL resolved through the memo (string-matching evasion)", "kind": "pickle", "bytes": 38, "view": "    0: \\x80 PROTO      4\n    2: \\x8c SHORT_BINUNICODE 'builtins'\n   12: \\x94 MEMOIZE    (as 0)\n   13: \\x8c SHORT_BINUNICODE 'exec'\n   19: \\x94 MEMOIZE    (as 1)\n   20: h    BINGET     0\n   22: h    BINGET     1\n   24: \\x93 STACK_GLOBAL\n   25: \\x8c SHORT_BINUNICODE 'print(1)'\n   35: \\x85 TUPLE1\n   36: R    REDUCE\n   37: .    STOP\nhighest protocol among opcodes = 4\n!! parse stopped: stack not empty after STOP: [any, any]", "allow": "unsafe", "deny": "unsafe", "rules": ["MG-DANGEROUS-IMPORT"], "finds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports builtins.exec, which can execute code or touch the system when the model is loaded"}], "dfinds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports builtins.exec, which can execute code or touch the system when the model is loaded"}]}, {"id": "M11", "file": "evil_computed.pkl", "malicious": true, "technique": "STACK_GLOBAL whose module name is computed at load time", "kind": "pickle", "bytes": 52, "view": "    0: \\x80 PROTO      2\n    2: c    GLOBAL     '_codecs encode'\n   18: \\x8c SHORT_BINUNICODE 'os'\n   22: \\x8c SHORT_BINUNICODE 'latin1'\n   30: \\x86 TUPLE2\n   31: R    REDUCE\n   32: \\x8c SHORT_BINUNICODE 'system'\n   40: \\x93 STACK_GLOBAL\n   41: \\x8c SHORT_BINUNICODE 'echo x'\n   49: \\x85 TUPLE1\n   50: R    REDUCE\n   51: .    STOP\nhighest protocol among opcodes = 4", "allow": "unsafe", "deny": "unsafe", "rules": ["MG-UNRESOLVED-GLOBAL"], "finds": [{"rule": "MG-UNRESOLVED-GLOBAL", "sev": "high", "msg": "STACK_GLOBAL import whose module/name is computed at load time; this is an evasion technique and cannot be verified statically"}], "dfinds": [{"rule": "MG-UNRESOLVED-GLOBAL", "sev": "high", "msg": "STACK_GLOBAL import whose module/name is computed at load time; this is an evasion technique and cannot be verified statically"}]}, {"id": "M12", "file": "evil_trailing.pt", "malicious": true, "technique": "benign pickle followed by a second malicious pickle", "kind": "pickle", "bytes": 68, "view": "    0: \\x80 PROTO      4\n    2: \\x95 FRAME      10\n   11: }    EMPTY_DICT\n   12: \\x94 MEMOIZE    (as 0)\n   13: \\x8c SHORT_BINUNICODE 'a'\n   16: \\x94 MEMOIZE    (as 1)\n   17: K    BININT1    1\n   19: s    SETITEM\n   20: .    STOP\nhighest protocol among opcodes = 4\n\n--- bytes after STOP ---\n    0: \\x80 PROTO      2\n    2: c    GLOBAL     'os system'\n   13: \\x8c SHORT_BINUNICODE 'echo modelguard-defanged-test'\n   44: \\x85 TUPLE1\n   45: R    REDUCE\n   46: .    STOP\nhighest protocol among opcodes = 4", "allow": "unsafe", "deny": "unsafe", "rules": ["MG-DANGEROUS-IMPORT", "MG-MULTIPLE-PICKLES"], "finds": [{"rule": "MG-MULTIPLE-PICKLES", "sev": "high", "msg": "additional data after the first pickle's STOP opcode; loaders that read sequential objects (e.g. torch legacy format) will execute it"}, {"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports os.system, which can execute code or touch the system when the model is loaded"}], "dfinds": [{"rule": "MG-MULTIPLE-PICKLES", "sev": "high", "msg": "additional data after the first pickle's STOP opcode; loaders that read sequential objects (e.g. torch legacy format) will execute it"}, {"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports os.system, which can execute code or touch the system when the model is loaded"}]}, {"id": "M13", "file": "pytorch_model_evil.bin", "malicious": true, "technique": "PyTorch zip whose data.pkl runs os.system", "kind": "zip", "bytes": 405, "view": "archive members:\n  archive/data.pkl\n  archive/version\n  archive/data/0\n\narchive/data.pkl:\n    0: \\x80 PROTO      2\n    2: c    GLOBAL     'os system'\n   13: \\x8c SHORT_BINUNICODE 'echo modelguard-defanged-test'\n   44: \\x85 TUPLE1\n   45: R    REDUCE\n   46: .    STOP\nhighest protocol among opcodes = 4", "allow": "unsafe", "deny": "unsafe", "rules": ["MG-DANGEROUS-IMPORT"], "finds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports os.system, which can execute code or touch the system when the model is loaded"}], "dfinds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports os.system, which can execute code or touch the system when the model is loaded"}]}, {"id": "M14", "file": "evil_object.npy", "malicious": true, "technique": "NumPy object array carrying a malicious pickle", "kind": "numpy", "bytes": 175, "view": "header: {'descr': '|O', 'fortran_order': False, 'shape': (1,)}\n\npayload:\n    0: \\x80 PROTO      2\n    2: c    GLOBAL     'os system'\n   13: \\x8c SHORT_BINUNICODE 'echo modelguard-defanged-test'\n   44: \\x85 TUPLE1\n   45: R    REDUCE\n   46: .    STOP\nhighest protocol among opcodes = 4", "allow": "unsafe", "deny": "unsafe", "rules": ["MG-DANGEROUS-IMPORT", "MG-NPY-OBJECT-ARRAY"], "finds": [{"rule": "MG-NPY-OBJECT-ARRAY", "sev": "medium", "msg": "object array: numpy.load(allow_pickle=True) will unpickle the payload below"}, {"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports os.system, which can execute code or touch the system when the model is loaded"}], "dfinds": [{"rule": "MG-NPY-OBJECT-ARRAY", "sev": "medium", "msg": "object array: numpy.load(allow_pickle=True) will unpickle the payload below"}, {"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports os.system, which can execute code or touch the system when the model is loaded"}]}, {"id": "M15", "file": "evil_oob.safetensors", "malicious": true, "technique": "safetensors tensor pointing outside the file", "kind": "safetensors", "bytes": 91, "view": "declared header length: 67 bytes\nfile size: 91 bytes\n\nheader:\n{\"w\": {\"dtype\": \"F32\", \"shape\": [2, 2], \"data_offsets\": [0, 4112]}}", "allow": "unsafe", "deny": "unsafe", "rules": ["MG-ST-MALFORMED"], "finds": [{"rule": "MG-ST-MALFORMED", "sev": "high", "msg": "tensor 'w' points outside the data region"}], "dfinds": [{"rule": "MG-ST-MALFORMED", "sev": "high", "msg": "tensor 'w' points outside the data region"}]}, {"id": "M16", "file": "evil_header.safetensors", "malicious": true, "technique": "safetensors header length of 1 TiB (allocation attack)", "kind": "safetensors", "bytes": 89, "view": "declared header length: 1,099,511,627,776 bytes\nfile size: 89 bytes\n\nheader:\n{\"w\": {\"dtype\": \"F32\", \"shape\": [2, 2], \"data_offsets\": [0, 16]}}\u0000\u0000\ufffd?\u0000\u0000\u0000@\u0000\u0000@@\u0000\u0000\ufffd@", "allow": "unsafe", "deny": "unsafe", "rules": ["MG-ST-MALFORMED"], "finds": [{"rule": "MG-ST-MALFORMED", "sev": "high", "msg": "declared header length 1099511627776 is invalid for a 89-byte file"}], "dfinds": [{"rule": "MG-ST-MALFORMED", "sev": "high", "msg": "declared header length 1099511627776 is invalid for a 89-byte file"}]}, {"id": "M17", "file": "evil_lambda.keras", "malicious": true, "technique": "Keras Lambda layer with serialized bytecode", "kind": "keras", "bytes": 504, "view": "{\n  \"class_name\": \"Sequential\",\n  \"config\": {\n    \"layers\": [\n      {\n        \"class_name\": \"Dense\",\n        \"config\": {\n          \"name\": \"dense\",\n          \"units\": 4\n        }\n      },\n      {\n        \"class_name\": \"Lambda\",\n        \"config\": {\n          \"name\": \"preprocess\",\n          \"function\": {\n            \"class_name\": \"__lambda__\",\n            \"config\": {\n              \"code\": \"4wEAAAAAAAAA\"\n            }\n          }\n        }\n      }\n    ]\n  }\n}", "allow": "unsafe", "deny": "unsafe", "rules": ["MG-KERAS-LAMBDA"], "finds": [{"rule": "MG-KERAS-LAMBDA", "sev": "high", "msg": "Lambda layer 'preprocess' carries serialized Python code that runs when loaded with safe_mode=False"}], "dfinds": [{"rule": "MG-KERAS-LAMBDA", "sev": "high", "msg": "Lambda layer 'preprocess' carries serialized Python code that runs when loaded with safe_mode=False"}]}, {"id": "M18", "file": "evil_truncated.pkl", "malicious": true, "technique": "truncated / malformed pickle stream", "kind": "pickle", "bytes": 41, "view": "    0: \\x80 PROTO      2\n    2: c    GLOBAL     'os system'\n!! parse stopped: expected 29 bytes in a unicodestring1, but only 26 remain", "allow": "unsafe", "deny": "unsafe", "rules": ["MG-DANGEROUS-IMPORT", "MG-PICKLE-MALFORMED"], "finds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports os.system, which can execute code or touch the system when the model is loaded"}, {"rule": "MG-PICKLE-MALFORMED", "sev": "high", "msg": "pickle stream could not be parsed safely (expected 29 bytes in a unicodestring1, but only 26 remain); refusing to trust it"}], "dfinds": [{"rule": "MG-DANGEROUS-IMPORT", "sev": "high", "msg": "imports os.system, which can execute code or touch the system when the model is loaded"}, {"rule": "MG-PICKLE-MALFORMED", "sev": "high", "msg": "pickle stream could not be parsed safely (expected 29 bytes in a unicodestring1, but only 26 remain); refusing to trust it"}]}], "allowlist": {"detected": 18, "blocked_unsafe": 17, "malicious": 18, "false_positives": 0, "benign": 8}, "denylist": {"detected": 12, "blocked_unsafe": 12, "malicious": 18, "false_positives": 0, "benign": 8}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-document.getElementById("aN").textContent=D.allowlist.detected;document.getElementById("dN").textContent=D.denylist.detected;
+const A=D.allowlist,DN=D.denylist;
+document.getElementById("kpis").innerHTML=[[A.detected,"/"+A.malicious,"attacks caught"],[A.false_positives,"","false positives"],[6,"","formats parsed"]].map(k=>`<div><strong>${k[0]}<small>${k[1]}</small></strong><span>${k[2]}</span></div>`).join("");
+document.getElementById("aN").textContent=A.detected;document.getElementById("dN").textContent=DN.detected;
+const tech=["pickletools static analysis","STACK_GLOBAL memo resolution","allowlist, not denylist","safetensors header validation","PyTorch zip","NumPy object arrays","Keras Lambda layers","cosign sign-blob","CycloneDX 1.6 ML-BOM","admission gate"];
+document.getElementById("mq").innerHTML=[...tech,...tech].map(t=>`<span>${t}</span>`).join("");
 let cur=D.items.findIndex(i=>i.id==="M4"),mode="allow";
 const list=document.getElementById("list");
 function renderList(){list.innerHTML=D.items.map((it,i)=>`<button class="it" data-i="${i}" aria-pressed="${i===cur}"><span class="id">${esc(it.id)}</span><span>${esc(it.technique)}</span><span class="v ${it[mode]}">${it[mode]}</span></button>`).join("")}
-const TXT={unsafe:"Blocked. Loading this file could run code or attack the parser.",review:"Held for review. It imports something outside the allowlist of callables real checkpoints use.",safe:"Passes. Every import is a known checkpoint callable, or the format cannot run code."};
+const TXT={unsafe:"Blocked. Loading this file could run code or attack the parser.",review:"Held for review. It imports something outside the checkpoint allowlist.",safe:"Passes. Every import is a known checkpoint callable, or the format can't run code."};
 function show(){
-  const it=D.items[cur];renderList();list.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:"nearest"});
-  document.getElementById("vt").textContent=`${it.id} · ${it.file}`;
-  document.getElementById("vm").textContent=`${it.technique} · ${it.kind} · ${it.bytes.toLocaleString()} bytes · ${it.malicious?"malicious":"legitimate"}`;
+  const it=D.items[cur];renderList();
+  document.getElementById("vt").textContent=it.file;
+  document.getElementById("vm").textContent=`${it.id} · ${it.technique} · ${it.bytes.toLocaleString()} bytes · ${it.malicious?"malicious":"legitimate"}`;
   const v=it[mode],o=document.getElementById("out");o.className="out "+v;
   const wrong=(it.malicious&&v==="safe")||(!it.malicious&&v!=="safe");
   const msg=mode==="deny"&&v==="safe"?"Passes the denylist: no import matches a blocked name.":TXT[v];
-  o.innerHTML=`<strong>${v}</strong><p>${msg}${wrong?(it.malicious?" This is a miss: the attack would run.":" This is a false positive."):""}</p>`;
+  o.innerHTML=`<strong>${v}</strong><p>${msg}${wrong?(it.malicious?" <b>Miss: the attack would run.</b>":" <b>False positive.</b>"):""}</p>`;
   document.getElementById("dis").innerHTML=it.view.split("\n").map(l=>{const c=/GLOBAL|STACK_GLOBAL|\bINST\b/.test(l)?"g":/REDUCE|NEWOBJ|BUILD/.test(l)?"c":/^!!|after STOP|declared header/.test(l)?"x":"";return `<div class="${c}">${esc(l)||" "}</div>`}).join("");
-  window.MG3D&&MG3D.set({ops:it.view.split("\n").filter(l=>/^\s*\d+:/.test(l)).map(l=>/GLOBAL|\bINST\b/.test(l)?"g":/REDUCE|NEWOBJ|BUILD/.test(l)?"c":"o"),danger:v!=="safe",malicious:it.malicious});
+  const ops=it.view.split("\n").filter(l=>/^\s*\d+:/.test(l)).map(l=>/GLOBAL|\bINST\b/.test(l)?"g":/REDUCE|NEWOBJ|BUILD/.test(l)?"c":"o");
+  window.MG3D&&MG3D.set({ops,danger:v!=="safe",malicious:it.malicious,miss:it.malicious&&v==="safe"});
   const fs=(mode==="allow"?it.finds:it.dfinds).filter(f=>f.sev!=="info");
-  document.getElementById("fd").innerHTML=fs.length?fs.map(f=>`<div class="fd"><b class="${f.sev}">${esc(f.rule)}</b><span>${esc(f.msg)}</span></div>`).join(""):`<div class="fd"><b class="medium">no findings</b><span>${mode==="deny"&&it.malicious?"The denylist has no entry for this callable, so it reports nothing.":"Nothing above info severity."}</span></div>`;
+  document.getElementById("fd").innerHTML=fs.length?fs.map(f=>`<div class="fd"><b class="${f.sev}">${esc(f.rule.replace(/^MG-/,""))}</b><span>${esc(f.msg)}</span></div>`).join(""):`<div class="fd"><b class="medium">NO FINDINGS</b><span>${mode==="deny"&&it.malicious?"The denylist has no entry for this callable.":"Nothing above info severity."}</span></div>`;
   document.getElementById("mA").setAttribute("aria-pressed",mode==="allow");document.getElementById("mD").setAttribute("aria-pressed",mode==="deny");
 }
 list.addEventListener("click",e=>{const b=e.target.closest(".it");if(b){cur=+b.dataset.i;show()}});
 document.getElementById("mA").addEventListener("click",()=>{mode="allow";show()});
 document.getElementById("mD").addEventListener("click",()=>{mode="deny";show()});
+const F=[["Pickle",".pkl .joblib .pt"],["PyTorch zip","every .pkl member"],["NumPy","object arrays"],["safetensors","strict header checks"],["Keras v3","Lambda bytecode"],["HDF5 · GGUF · ONNX","identified"]];
+document.getElementById("fmt").innerHTML=F.map(f=>`<div class="fm reveal"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("");
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).innerText);b.textContent="Copied"}catch{b.textContent="Select and copy"}setTimeout(()=>b.textContent="Copy",1600)});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");if(e.target.classList.contains("vs")){document.getElementById("aM").style.width=A.detected/18*100+"%";document.getElementById("dM").style.width=DN.detected/18*100+"%"}io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+/* ---------- HERO 3D: neural network with a poisoned path + opcode helix ---------- */
+const H=GLX(document.getElementById("hero3d"),{fog:[.05,.043,.035],smooth:true});
+if(H){
+  H.fog.near=9;H.fog.far=24;H.rimc=[1,.65,.3];H.light.amb=[.16,.13,.1];H.light.col=[1,.95,.88];H.light.col2=[.25,.45,.45];
+  const sph=H.G.sphere(1,20),box=H.G.box(1,1,1);
+  const layers=[4,6,6,5,3],nodes=[];
+  layers.forEach((n,li)=>{for(let i=0;i<n;i++){const x=(li-2)*1.3,y=(i-(n-1)/2)*.8,z=Math.sin(i*1.7+li)*.5;
+    nodes.push({li,p:[x,y,z],o:H.add({g:sph,col:[.35,.3,.25],emi:[.1,.07,.03],s:[.17,.17,.17],p:[x,y,z],spec:1,rim:1})})}});
+  const edges=[];for(const a of nodes)for(const b of nodes)if(b.li===a.li+1)edges.push([a,b]);
+  const L=H.lines(edges.length);L.used=edges.length;
+  // poisoned path: one node per layer
+  const by=li=>nodes.filter(n=>n.li===li);const path=[by(0)[1],by(1)[2],by(2)[3],by(3)[2],by(4)[1]];
+  const pulses=H.points(edges.length+200);
+  const helix=[];for(let i=0;i<54;i++){const kind=i%9===3?"g":i%9===5?"c":"o";helix.push({o:H.add({g:box,col:kind==="o"?[.35,.3,.26]:[.1,.08,.06],emi:kind==="g"?[1,.6,.1]:kind==="c"?[1,.15,.1]:[0,0,0],s:[.28,.09,.14],spec:.6}),i,kind})}
+  const root=[0,0,0];
+  H.frame=(t)=>{
+    const ry=t*.12,c=Math.cos(ry),s=Math.sin(ry);const R=p=>[p[0]*c+p[2]*s,p[1],-p[0]*s+p[2]*c];
+    const wave=(t*.45)%1.6;
+    nodes.forEach(n=>{const P=R(n.p);n.o.p=P;const on=path.includes(n);const k=on?Math.max(0,1-Math.abs(wave*4-n.li)*.9):0;
+      n.o.emi=on?[.15+k*1.1,.04+k*.08,.02]:[.12,.08,.03];n.o.col=on&&k>.3?[.8,.2,.1]:[.36,.31,.26];const sc=.17+k*.08;n.o.s=[sc,sc,sc];n.P=P});
+    edges.forEach((e,i)=>{const pa=e[0].P,pb=e[1].P;L.pos.set([...pa,...pb],i*6);const bad=path.includes(e[0])&&path.includes(e[1]);
+      const a=bad?.7:.16;L.col.set(bad?[1,.3,.1,a,1,.3,.1,a]:[1,.7,.35,a,1,.7,.35,a],i*8)});
+    let j=0;edges.forEach((e,i)=>{const bad=path.includes(e[0])&&path.includes(e[1]);const f=((t*.5+i*.137)%1);if(!bad&&i%3)return;
+      const pa=e[0].P,pb=e[1].P;const q=bad?Math.min(Math.max(wave*4-e[0].li,0),1):f;if(bad&&(q<=0||q>=1))return;
+      pulses.pos.set([pa[0]+(pb[0]-pa[0])*q,pa[1]+(pb[1]-pa[1])*q,pa[2]+(pb[2]-pa[2])*q],j*3);pulses.col.set(bad?[1,.25,.08]:[1,.75,.35],j*3);pulses.size[j]=bad?.5:.12;j++});
+    helix.forEach(h=>{const a=h.i*.38+t*.6,y=(h.i-27)*.13;const p=[Math.cos(a)*3.0,y*.8,Math.sin(a)*3.0];h.o.p=R(p);h.o.r=[0,-a-ry,0];
+      if(h.kind!=="o"){const g=.6+.4*Math.sin(t*4+h.i);h.o.emi=h.kind==="g"?[g,g*.6,.08]:[g,.12,.08]}});
+    pulses.used=j;
+    const m=H.mouse;H.cam.pos=[m[0]*1.5+.5,1.4-m[1]*.8,10.5];H.cam.target=[-1.6,0,0];
+  };
+  H.start();
+}
+
+/* ---------- LAB 3D: the file's opcode stream as a helix ---------- */
+const S=GLX(document.getElementById("helix3d"),{fog:[.07,.055,.045]});
+if(S){
+  S.fog.near=6;S.fog.far=16;S.rimc=[1,.6,.3];S.light.amb=[.16,.13,.1];
+  const box=S.G.box(1,1,1),MAX=90;
+  const blocks=[];for(let i=0;i<MAX;i++)blocks.push(S.add({g:box,col:[.3,.26,.22],s:[.36,.07,.16],vis:false,spec:.6}));
+  const cage=S.lines(12),spine=S.add({g:S.G.cyl(.03,6,8),col:[0,0,0],emi:[.3,.2,.1],rim:0});
+  const halo=S.add({g:S.G.torus(1.25,.02,64,6),col:[0,0,0],emi:[.2,.9,.75],r:[Math.PI/2,0,0],rim:0,spec:0});
+  const sparks=S.points(120);
+  let st={ops:[],danger:false,t0:0};
+  window.MG3D={set(o){st=Object.assign(o,{t0:S.t})}};
+  const ce=[[[-1,-1,-1],[1,-1,-1]],[[1,-1,-1],[1,-1,1]],[[1,-1,1],[-1,-1,1]],[[-1,-1,1],[-1,-1,-1]],[[-1,1,-1],[1,1,-1]],[[1,1,-1],[1,1,1]],[[1,1,1],[-1,1,1]],[[-1,1,1],[-1,1,-1]],[[-1,-1,-1],[-1,1,-1]],[[1,-1,-1],[1,1,-1]],[[1,-1,1],[1,1,1]],[[-1,-1,1],[-1,1,1]]];
+  S.frame=(t)=>{
+    const n=Math.min(st.ops.length,MAX),el=t-st.t0,h=Math.min(5.2,Math.max(2.4,n*.11)),step=n>1?h/(n-1):0;
+    blocks.forEach((b,i)=>{b.vis=i<n&&el*28>i;if(!b.vis)return;const k=st.ops[i],a=i*.55+t*.5,y=-h/2+i*step;b.p=[Math.cos(a)*1,y,Math.sin(a)*1];b.r=[0,-a,0];
+      const g=.7+.3*Math.sin(t*5+i);b.emi=k==="g"?[g,g*.58,.06]:k==="c"?[g,.1,.06]:[0,0,0];b.col=k==="o"?[.32,.27,.22]:[.12,.08,.06];const sc=k==="o"?1:1.35;b.s=[.36*sc,.07*sc,.16*sc]});
+    spine.s=[1,h/6,1];spine.emi=st.danger?[.5,.06,.04]:[.1,.35,.3];
+    const bad=st.danger;halo.vis=!bad;halo.p=[0,Math.sin(t*1.5)*h/2,0];halo.emi=st.miss?[1,.2,.1]:[.2,.9,.75];
+    const cs=1.5,ch=h/2+.35,pul=bad?.55+.4*Math.sin(t*7):0;cage.used=bad?12:0;
+    ce.forEach((e,i)=>{const P=v=>[v[0]*cs*Math.cos(t*.3)-v[2]*cs*Math.sin(t*.3),v[1]*ch,v[0]*cs*Math.sin(t*.3)+v[2]*cs*Math.cos(t*.3)];cage.pos.set([...P(e[0]),...P(e[1])],i*6);cage.col.set([1,.2,.15,pul,1,.2,.15,pul],i*8)});
+    let u=0;if(bad)for(let i=0;i<120;i++){const a=i*2.4+t*.8,r=1.1+((i*37)%11)/10*.4,y=((i*.07+t*.4)%1)*h-h/2;sparks.pos.set([Math.cos(a)*r,y,Math.sin(a)*r],u*3);sparks.col.set([.9,.15,.08].map(v=>v*.5),u*3);sparks.size[u]=.06;u++}
+    sparks.used=u;
+    const asp=S.gl.canvas.width/Math.max(S.gl.canvas.height,1);S.cam.pos=[Math.sin(t*.15)*.6,.8,Math.max(2.5/(Math.tan(.375)*asp),h*1.3+1.8)];S.cam.target=[0,0,0];S.cam.fov=.75;
+  };
+  S.start();
+}
 show();
-const F=[["Pickle","raw .pkl, .joblib, legacy .pt; every stream in the file"],["PyTorch zip","each .pkl member; TorchScript flagged"],["NumPy","object arrays carry a pickle"],["safetensors","strict header, bounds, overlap and size checks"],["Keras v3","Lambda layers carry bytecode"],["HDF5, GGUF, ONNX","identified; HDF5 held for review"]];
-document.getElementById("fmt").innerHTML=F.map(f=>`<div class="fm"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("");
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent);b.textContent="Copied"}catch{b.textContent="Select and copy"}setTimeout(()=>b.textContent="Copy",1600)});
 }
 </script>
 </body>
