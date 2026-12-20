@@ -16,14 +16,14 @@ body{background:var(--bg);color:var(--txt);font:16px/1.55 var(--b);-webkit-font-
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:1220px;margin:0 auto;padding:0 32px}
-nav{position:fixed;top:0;left:0;right:0;z-index:20;backdrop-filter:blur(14px);background:rgba(13,11,9,.62);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+nav{position:fixed;top:0;left:0;right:0;z-index:20;background:transparent;border-bottom:1px solid transparent;transition:background .3s,border-color .3s}nav.sc{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(13,11,9,.62);border-bottom-color:var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
 .logo{display:flex;align-items:center;gap:10px;font:700 20px var(--d)}
 .logo i{width:22px;height:22px;border:2px solid var(--am);border-radius:6px;position:relative;box-shadow:0 0 12px rgba(255,176,32,.5)}
 .logo i::after{content:"";position:absolute;inset:4px;background:var(--or);border-radius:2px}
-nav .links{display:flex;gap:28px;font-size:14px;color:var(--mut)}
+nav .links{display:flex;align-items:center;gap:28px;line-height:1;font-size:14px;color:var(--mut)}
 nav .links a:hover{color:var(--txt)}
-.gh{border:1px solid var(--line);padding:7px 14px;border-radius:999px;color:var(--txt)!important}
+.gh{display:inline-flex;align-items:center;border:1px solid var(--line);padding:9px 16px;border-radius:999px;color:var(--txt)!important}
 .hero{position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;
  background:radial-gradient(ellipse 50% 60% at 72% 48%,rgba(255,140,40,.14),transparent 70%),radial-gradient(ellipse 30% 30% at 80% 80%,rgba(62,230,196,.07),transparent 70%)}
 #hero3d{position:absolute;top:0;right:0;width:56%;height:100%}
@@ -196,6 +196,7 @@ modelguard gate ./my-model/ --policy policy.json</pre></div>
 
 <footer><div class="wrap"><span>ModelGuard · built by Siddharth Muragundla</span><a href="https://github.com/S18-01/modelguard">github.com/S18-01/modelguard</a></div></footer>
 
+<script>{const n=document.querySelector("nav"),f=()=>n.classList.toggle("sc",scrollY>20);addEventListener("scroll",f,{passive:true});f()}</script>
 <script>/* glx: a tiny dependency-free WebGL engine (lit meshes, glow points, lines, fog). */
 window.GLX=function(canvas,opt){
   opt=opt||{};
