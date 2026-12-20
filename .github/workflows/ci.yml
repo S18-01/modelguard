@@ -32,3 +32,49 @@ jobs:
         with:
           name: benchmark
           path: bench.md
+
+  # Throughput: 5,000 artifacts through the concurrent, deduplicating batch scanner.
+  scale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e . numpy
+      - run: python -m bench.scale --n 5000 --json | tee scale.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scale
+          path: scale.json
+
+  # The repo ships a reusable action; prove it blocks a malicious pickle and passes a safetensors file.
+  action-selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -e . numpy
+          python - <<'PY'
+          from pathlib import Path
+          from bench.corpus import build
+          for s in build():
+              d = Path("selftest/bad" if s.malicious else "selftest/good")
+              if s.filename.endswith((".safetensors",)) and not s.malicious:
+                  d.mkdir(parents=True, exist_ok=True); (d / s.filename).write_bytes(s.data)
+              if s.malicious and s.filename.endswith(".pkl") and not (Path("selftest/bad")).exists():
+                  d.mkdir(parents=True, exist_ok=True); (d / s.filename).write_bytes(s.data)
+          PY
+      - id: good
+        uses: ./
+        with:
+          path: selftest/good
+      - id: bad
+        continue-on-error: true
+        uses: ./
+        with:
+          path: selftest/bad
+      - run: |
+          test "${{ steps.good.outputs.verdict }}" = safe
+          test "${{ steps.bad.outputs.verdict }}" = unsafe
+          test "${{ steps.bad.outcome }}" = failure

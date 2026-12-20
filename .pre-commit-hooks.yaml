@@ -1,0 +1,7 @@
+- id: modelguard
+  name: ModelGuard (scan model files without loading them)
+  description: Blocks commits that add pickle-based model files capable of running code.
+  entry: modelguard scan
+  language: python
+  files: \.(pkl|pickle|joblib|pt|pth|bin|ckpt|npy|npz|safetensors|keras)$
+  require_serial: false

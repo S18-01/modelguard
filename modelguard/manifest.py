@@ -22,7 +22,7 @@ from .findings import ScanResult
 
 MANIFEST_NAME = "model.manifest.json"
 BUNDLE_NAME = "model.manifest.sigstore.json"
-EXCLUDED = {MANIFEST_NAME, BUNDLE_NAME}
+EXCLUDED = {MANIFEST_NAME, BUNDLE_NAME, "model.sig"}  # signatures are not content
 
 
 def _sha256(path: Path) -> str:

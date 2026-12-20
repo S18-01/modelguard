@@ -1,0 +1,57 @@
+name: ModelGuard
+description: Scan ML model files (pickle, PyTorch, NumPy, safetensors, Keras) without loading them, and optionally gate on policy.
+branding:
+  icon: shield
+  color: orange
+inputs:
+  path:
+    description: Model file or directory to scan
+    required: true
+  gate:
+    description: Also run the production gate (format, signed manifest or OpenSSF signature, license)
+    default: "false"
+  policy:
+    description: Gate policy file (used when gate is true)
+    default: ""
+  attest:
+    description: Write an in-toto scan predicate to modelguard-predicate.json
+    default: "false"
+outputs:
+  verdict:
+    description: safe | review | unsafe
+    value: ${{ steps.scan.outputs.verdict }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - id: scan
+      shell: bash
+      env:
+        MG_PATH: ${{ inputs.path }}
+        MG_GATE: ${{ inputs.gate }}
+        MG_POLICY: ${{ inputs.policy }}
+        MG_ATTEST: ${{ inputs.attest }}
+      run: |
+        set -uo pipefail
+        python -m pip install --quiet "$GITHUB_ACTION_PATH"
+        modelguard scan "$MG_PATH" --json > modelguard-scan.json; rc=$?
+        python - <<'PY'
+        import json, os
+        r = json.load(open("modelguard-scan.json"))
+        v = next((x for x in ("unsafe", "review", "safe") if any(f["verdict"] == x for f in r)), "safe")
+        open(os.environ["GITHUB_OUTPUT"], "a").write(f"verdict={v}\n")
+        for f in r:
+            for x in f["findings"]:
+                if x["severity"] == "high":
+                    print(f"::error file={f['path']}::{x['rule']}: {x['message']}")
+                elif x["severity"] == "medium":
+                    print(f"::warning file={f['path']}::{x['rule']}: {x['message']}")
+        PY
+        if [ "$MG_ATTEST" = "true" ]; then modelguard attest "$MG_PATH" > modelguard-predicate.json || true; fi
+        if [ "$MG_GATE" = "true" ]; then
+          POLICY="${MG_POLICY:-$GITHUB_ACTION_PATH/policy.json}"
+          modelguard gate "$MG_PATH" --policy "$POLICY" || exit 1
+        fi
+        exit $rc

@@ -5,4 +5,4 @@ disassembles pickle opcodes with the standard library's pickletools, and
 parses container formats (PyTorch zip, NumPy, safetensors, Keras) directly.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

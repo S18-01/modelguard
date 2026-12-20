@@ -3,7 +3,8 @@
 Combines four checks under one policy:
   1. content: no file may be "unsafe" (and optionally none may need review)
   2. format:  weights must be in an approved, non-executable format
-  3. integrity: a manifest must exist and match every file
+  3. integrity: a ModelGuard manifest or an OpenSSF model signature (model.sig)
+     must exist and match every file; when both exist, both must match
   4. license: the model card license must be on the approved list
 """
 from __future__ import annotations
@@ -13,6 +14,7 @@ from pathlib import Path
 
 from .aibom import parse_front_matter
 from .findings import ScanResult
+from . import oms
 from .manifest import MANIFEST_NAME, verify
 from .scanner import scan_path
 
@@ -36,13 +38,20 @@ def evaluate(model_dir: str | Path, policy: dict) -> tuple[bool, ScanResult, lis
                      f"convert to one of {sorted(allowed)}")
 
     mpath = root / MANIFEST_NAME
+    evidence = []
     if mpath.exists():
-        integrity = verify(root, json.loads(mpath.read_text()))
-        for f in integrity.findings:
+        evidence.append(verify(root, json.loads(mpath.read_text())))
+    if policy.get("accept_oms_signature", True) and oms.find(root):
+        evidence.append(oms.check(root))
+    for ev in evidence:
+        for f in ev.findings:
             if f.severity == "high":
                 gate.add("GATE-INTEGRITY", "high", f.file, f.message)
-    elif policy.get("require_manifest", True):
-        gate.add("GATE-INTEGRITY", "high", str(root), "no signed manifest; run `modelguard manifest` and sign it")
+            elif f.severity == "medium":
+                gate.add("GATE-INTEGRITY", "high", f.file, f"integrity could not be established: {f.message}")
+    if not evidence and policy.get("require_manifest", True):
+        gate.add("GATE-INTEGRITY", "high", str(root),
+                 "no signed manifest or model signature; run `modelguard manifest` and sign it, or `model_signing sign`")
 
     licenses = {l.lower() for l in policy.get("allowed_licenses", [])}
     if licenses:
