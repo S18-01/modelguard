@@ -37,7 +37,7 @@ runs:
         MG_POLICY: ${{ inputs.policy }}
         MG_ATTEST: ${{ inputs.attest }}
       run: |
-        set -uo pipefail
+        set +e -uo pipefail  # composite steps run with -e; capture exit codes ourselves
         python -m pip install --quiet "$GITHUB_ACTION_PATH"
         modelguard scan "$MG_PATH" --json > modelguard-scan.json; rc=$?
         python - <<'PY'
