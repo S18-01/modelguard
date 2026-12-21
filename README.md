@@ -4,6 +4,10 @@
 
 Pretrained models are now pulled from public hubs like packages, and the most common PyTorch format is a pickle: loading it runs code the author chose. ModelGuard treats a model as an executable dependency.
 
+[![ModelGuard live demo](docs/screenshot.jpg)](https://s18-01.github.io/modelguard/)
+
+*▶ [Open the live demo](https://s18-01.github.io/modelguard/): it runs in your browser, no install needed.*
+
 ## What it does
 
 | Command | Purpose |
